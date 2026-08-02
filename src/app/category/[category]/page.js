@@ -44,7 +44,7 @@ export default function CategoryPage({ params }) {
     async function sendData() {
       try {
 
-        const res = await fetch("https://recommender.168-144-22-229.nip.io/recommend", {
+        const res = await fetch("https://recommender.20.219.12.237.nip.io/recommend", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"

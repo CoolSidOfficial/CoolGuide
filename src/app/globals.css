@@ -3,5 +3,7 @@
 @tailwind utilities;
 
 body {
-    background-color:#030712; /* Set your desired color */
-  }
+  background-color: #030712;
+  color: #f9fafb;
+  color-scheme: dark;
+}

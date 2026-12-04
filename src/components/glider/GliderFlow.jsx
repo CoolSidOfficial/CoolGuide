@@ -15,60 +15,16 @@ import {
   SlidersHorizontal,
   SkipForward,
 } from "lucide-react";
-import filterOptions from "@/app/category/[category]/filterOptions";
 import { getCategory, shortLabel } from "@/lib/categories";
 import { GUIDES } from "@/lib/guides";
-import { fetchRecommendations, matchAgainst, prettifyKey } from "@/lib/recommender";
+import { fetchRecommendations, matchAgainst } from "@/lib/recommender";
+import { questionsFor, sanitizeAnswers } from "@/lib/schema";
 import { useCompare, useSavedAnswers } from "@/lib/profile";
 import { COMPARE_LIMIT, useHydrated } from "@/lib/storage";
 import ProductCard, { ProductCardSkeleton } from "@/components/product/ProductCard";
 import StatePanel from "@/components/ui/StatePanel";
 import { CategoryTile } from "@/components/ui/CategoryIcon";
 import GliderStepper from "./GliderStepper";
-
-// Friendlier phrasing for the question keys used in filterOptions. Keys not
-// listed fall back to their prettified label.
-const QUESTION_COPY = {
-  "budget-range": "What's your budget?",
-  "usage type": "What will you mainly use it for?",
-  "use case": "What will you mainly use it for?",
-  "performance level": "How much performance do you need?",
-  "battery life needed": "How much battery life do you need?",
-  "battery life": "How much battery life do you need?",
-  "screen preference": "What screen size suits you?",
-  "screen size": "What screen size suits you?",
-  "brand preference": "Any brand preference?",
-  "machine-brand": "Any brand preference?",
-  warranty: "How much warranty do you want?",
-  portability: "How portable should it be?",
-  "storage type": "Which storage type do you prefer?",
-  type: "Which type are you looking for?",
-  "family size": "How many people is it for?",
-  "room size": "How big is the room?",
-  "by-size": "How big is the room?",
-  "by-concern": "What's your main air-quality concern?",
-  "noise-level": "How quiet does it need to be?",
-  "noise cancellation": "Do you want noise cancellation?",
-  "sound preference": "What sound do you prefer?",
-  "water resistance": "How water-resistant should it be?",
-  "energy rating": "Which energy rating do you want?",
-  "display type": "Which display type do you prefer?",
-  "smart features": "Which smart features do you need?",
-  "camera quality": "What camera quality do you need?",
-  "flight time": "How long should it fly per charge?",
-  range: "How much range do you need?",
-  capacity: "How much capacity do you need?",
-  ports: "How many ports do you need?",
-  "fast charging": "Do you need fast charging?",
-  functionality: "What should it do?",
-  color: "Colour or black & white?",
-  "freezer type": "Which freezer layout do you prefer?",
-  "machine-size": "What size of machine suits your space?",
-};
-
-function questionFor(key) {
-  return QUESTION_COPY[key.toLowerCase()] ?? `${prettifyKey(key)}?`;
-}
 
 export default function GliderFlow({ slug }) {
   const category = getCategory(slug);
@@ -78,14 +34,20 @@ export default function GliderFlow({ slug }) {
   const { all: savedAll, save: saveAnswers } = useSavedAnswers();
   const { replace: replaceCompare } = useCompare();
 
-  const options = filterOptions[slug]?.options ?? {};
-  const keys = Object.keys(options);
+  // Questions, options and wording come from the shared recommender schema.
+  const questions = useMemo(() => questionsFor(slug), [slug]);
+  const byKey = useMemo(() => Object.fromEntries(questions.map((q) => [q.key, q])), [questions]);
+  const options = useMemo(() => Object.fromEntries(questions.map((q) => [q.key, q.options])), [questions]);
+  const keys = useMemo(() => questions.map((q) => q.key), [questions]);
+  const labelFor = (k) => byKey[k]?.label ?? k;
+  const questionFor = (k) => byKey[k]?.question ?? `${labelFor(k)}?`;
 
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
   const [phase, setPhase] = useState("questions"); // questions | results
   const [status, setStatus] = useState("idle"); // idle | loading | done | error
   const [results, setResults] = useState([]);
+  const [meta, setMeta] = useState({});
   const [error, setError] = useState("");
   const [prefilled, setPrefilled] = useState(false);
   const headingRef = useRef(null);
@@ -101,11 +63,12 @@ export default function GliderFlow({ slug }) {
     if (!hydrated || prefilled) return;
     setPrefilled(true);
     if (searchParams.get("use") === "saved" && saved?.answers) {
-      setAnswers(saved.answers);
+      // Answers saved before an option was renamed are dropped rather than sent.
+      setAnswers(sanitizeAnswers(slug, saved.answers));
       if (searchParams.get("edit") === "1") setStep(0);
       else setPhase("results");
     }
-  }, [hydrated, prefilled, searchParams, saved]);
+  }, [hydrated, prefilled, searchParams, saved, slug]);
 
   const load = useCallback(async () => {
     abortRef.current?.abort();
@@ -114,8 +77,9 @@ export default function GliderFlow({ slug }) {
     setStatus("loading");
     setError("");
     try {
-      const list = await fetchRecommendations(slug, answers, { signal: ctrl.signal });
-      setResults(list);
+      const { products, meta: info } = await fetchRecommendations(slug, answers, { signal: ctrl.signal });
+      setResults(products);
+      setMeta(info);
       setStatus("done");
     } catch (err) {
       if (err?.name === "AbortError") return;
@@ -182,12 +146,12 @@ export default function GliderFlow({ slug }) {
 
   const answeredCount = Object.keys(answers).length;
 
-  // "Closest match" only when one product strictly leads on matched answers.
+  // "Closest match" only when one product strictly leads on the recommender's score.
   const closestUid = useMemo(() => {
     if (!results.length || !answeredCount) return null;
-    const scored = results.map((p) => ({ uid: p.uid, m: matchAgainst(p, answers).matched }));
-    const top = Math.max(...scored.map((s) => s.m));
-    const leaders = scored.filter((s) => s.m === top);
+    const scored = results.map((p) => ({ uid: p.uid, s: matchAgainst(p, answers).score }));
+    const top = Math.max(...scored.map((x) => x.s));
+    const leaders = scored.filter((x) => x.s === top);
     return top > 0 && leaders.length === 1 ? leaders[0].uid : null;
   }, [results, answers, answeredCount]);
 
@@ -195,7 +159,7 @@ export default function GliderFlow({ slug }) {
   const noneMatch = useMemo(() => {
     if (!results.length || !answeredCount) return false;
     const ms = results.map((p) => matchAgainst(p, answers));
-    return ms.some((m) => m.total > 0) && ms.every((m) => m.matched === 0);
+    return ms.some((m) => m.total > 0) && ms.every((m) => m.matched === 0 && m.partial === 0);
   }, [results, answers, answeredCount]);
 
   const guide = GUIDES.find((g) => g.category?.slug === slug);
@@ -224,8 +188,8 @@ export default function GliderFlow({ slug }) {
                 : `Recommendations for your ${category.singular}`}
             </h1>
             <p className="lead mt-3">
-              Products from the CoolGuide catalogue, in the order our recommender returned them. Open
-              “Matches” on any card to see how it compares with each of your answers.
+              Products from the CoolGuide catalogue, ranked by how well they fit your answers. Open
+              “Matches” on any card to see how it compares with each one.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -259,9 +223,9 @@ export default function GliderFlow({ slug }) {
                   type="button"
                   onClick={() => editQuestion(k)}
                   className="chip chip-accent hover:bg-accent/15"
-                  title={`Change ${prettifyKey(k)}`}
+                  title={`Change ${labelFor(k)}`}
                 >
-                  <span className="text-accent/70">{prettifyKey(k)}:</span> {answers[k]}
+                  <span className="text-accent/70">{labelFor(k)}:</span> {answers[k]}
                 </button>
               ))
           ) : (
@@ -294,8 +258,12 @@ export default function GliderFlow({ slug }) {
 
           {status === "done" && !results.length && (
             <StatePanel
-              title="No products match these answers yet"
-              description="Try skipping a question or two — fewer constraints usually means more matches."
+              title={meta.notice ? `No ${category.plural} in this budget yet` : "No products match these answers yet"}
+              description={
+                meta.notice
+                  ? `${meta.notice} Try a higher budget, or skip the budget question.`
+                  : "Try skipping a question or two — fewer constraints usually means more matches."
+              }
             >
               <button type="button" onClick={() => editQuestion(keys[0])} className="btn btn-primary">
                 Refine answers

@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "_doc": [
+    "Single source of truth for CoolGuide product categories.",
+    "Consumers: ml_backend (scoring + validation), coolguide-admin (product form + validation), CoolGuide frontend (Discover questions + match display).",
+    "Edit ONLY this file, then run the sync script in each consumer repo.",
+    "Feature types: choice = exact match; ordered = nearby options get partial credit; at_least = the answer or better (see `better`); budget = price-range overlap with a hard ceiling; text = free text (not scored).",
+    "options: ordered allowed values. no_preference: extra UI option meaning 'any' (never stored on products). aliases: legacy product value -> canonical value (null = treat as missing). legacy_keys: old attribute names mapped onto `key`. wildcard: product values that satisfy any answer. also_matches: answer -> product values that also satisfy it. ask: shown in Discover. required: enforced by the admin panel. ui_exclude: valid product values not offered as answers."
+  ],
+  "categories": {
+    "air-purifier": {
+      "label": "Air Purifiers",
+      "features": [
+        { "key": "By-Size", "label": "Room size", "question": "How big is the room?", "type": "ordered", "weight": 2, "required": true, "ask": true,
+          "options": ["Car/Portable", "Small Room", "Medium Room", "Large Room"] },
+        { "key": "By-Concern", "label": "Main concern", "question": "What's your main air-quality concern?", "type": "choice", "weight": 3, "required": true, "ask": true,
+          "options": ["Allergies", "Pet", "Pollution", "Smell", "All of the above"], "wildcard": ["All of the above"] },
+        { "key": "Budget-Range", "label": "Budget", "question": "What's your budget?", "type": "budget", "weight": 3, "required": true, "ask": true,
+          "options": ["1k-4k", "4k-8k", "8k-16k", "16k Above"] },
+        { "key": "Noise-Level", "label": "Noise level", "question": "How quiet does it need to be?", "type": "at_least", "better": "first", "weight": 1, "required": true, "ask": true,
+          "options": ["Silent", "Moderate"], "no_preference": "No Preference" },
+        { "key": "Machine-Size", "label": "Form factor", "question": "Which form factor suits your space?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Compact", "Tower"], "no_preference": "No Preference" },
+        { "key": "Machine-Brand", "label": "Brand", "question": "Any brand preference?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Philips", "Dyson", "Sharp"], "no_preference": "Any brand" },
+        { "key": "Warranty", "label": "Warranty", "question": "How much warranty do you want?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["1 Year", "2 Years", "5 Years"], "no_preference": "Don't care",
+          "aliases": { "2 Year": "2 Years", "5 Year": "5 Years" } }
+      ]
+    },
+
+    "air-conditioner": {
+      "label": "Air Conditioners",
+      "features": [
+        { "key": "Room Size", "label": "Room size", "question": "How big is the room?", "type": "ordered", "weight": 3, "required": true, "ask": true,
+          "options": ["Small room (up to 120 sq ft)", "Medium room (120-180 sq ft)", "Large room (180+ sq ft)"],
+          "legacy_keys": ["By-Size"],
+          "aliases": {
+            "Small Room": "Small room (up to 120 sq ft)", "Medium Room": "Medium room (120-180 sq ft)", "Large Room": "Large room (180+ sq ft)",
+            "<120 sq ft": "Small room (up to 120 sq ft)", "120-180 sq ft": "Medium room (120-180 sq ft)",
+            "180-300 sq ft": "Large room (180+ sq ft)", "300+ sq ft": "Large room (180+ sq ft)"
+          } },
+        { "key": "Type", "label": "AC type", "question": "Which type of AC?", "type": "choice", "weight": 2, "required": true, "ask": true,
+          "options": ["Split", "Window", "Portable"], "no_preference": "No Preference", "legacy_keys": ["Machine-Size"] },
+        { "key": "Budget-Range", "label": "Budget", "question": "What's your budget?", "type": "budget", "weight": 3, "required": true, "ask": true,
+          "options": ["Under 30k", "30k-45k", "45k-60k", "60k+"] },
+        { "key": "Noise-Level", "label": "Noise level", "question": "How quiet does it need to be?", "type": "at_least", "better": "first", "weight": 1, "required": false, "ask": true,
+          "options": ["Silent", "Moderate"], "no_preference": "No Preference" },
+        { "key": "Energy Rating", "label": "Energy rating", "question": "Which energy rating do you want?", "type": "at_least", "weight": 2, "required": false, "ask": false,
+          "options": ["3 Star", "4 Star", "5 Star"], "no_preference": "Don't care",
+          "_note": "ask=false until the catalogue has energy ratings for ACs" },
+        { "key": "Smart Features", "label": "Smart features", "question": "Which smart features do you need?", "type": "choice", "weight": 1, "required": false, "ask": false,
+          "options": ["WiFi Control", "Voice Control", "No Smart Features"], "no_preference": "Don't care",
+          "_note": "ask=false until the catalogue has smart-feature data for ACs" },
+        { "key": "Machine-Brand", "label": "Brand", "question": "Any brand preference?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Blue Star", "Carrier", "Daikin", "Godrej", "Hitachi", "LG", "Panasonic", "Samsung", "Voltas"], "no_preference": "Any brand" },
+        { "key": "Warranty", "label": "Warranty", "question": "How much warranty do you want?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["1 Year", "2 Years", "5 Years"], "no_preference": "Don't care" }
+      ]
+    },
+
+    "fridge": {
+      "label": "Refrigerators",
+      "features": [
+        { "key": "Type", "label": "Door type", "question": "Which type are you looking for?", "type": "choice", "weight": 3, "required": true, "ask": true,
+          "options": ["Single Door", "Double Door", "Side-by-Side", "Mini Fridge"], "no_preference": "No Preference" },
+        { "key": "Capacity", "label": "Capacity", "type": "text", "unit": "L", "required": true, "ask": false,
+          "pattern": "^\\d{2,4}(\\.\\d+)? ?L$", "placeholder": "e.g. 260 L" },
+        { "key": "Family Size", "label": "Household size", "question": "How many people is it for?", "type": "ordered", "weight": 3, "required": false, "ask": true,
+          "options": ["1-2 People", "3-4 People", "5+ People"],
+          "derive_from": { "key": "Capacity", "bands": [[0, 300, "1-2 People"], [300, 500, "3-4 People"], [500, null, "5+ People"]],
+                           "_note": "Bands follow the CoolGuide fridge buying guide (200-300 L small, 300-500 L medium, 500 L+ large households)." } },
+        { "key": "Energy Rating", "label": "Energy rating", "question": "Which energy rating do you want?", "type": "at_least", "weight": 2, "required": true, "ask": true,
+          "options": ["3 Star", "4 Star", "5 Star"], "no_preference": "Don't care", "legacy_keys": ["Energy-Rating"] },
+        { "key": "Freezer Type", "label": "Freezer layout", "question": "Which freezer layout do you prefer?", "type": "choice", "weight": 1, "required": false, "ask": false,
+          "options": ["Top Freezer", "Bottom Freezer", "Convertible"], "no_preference": "No Preference",
+          "_note": "ask=false until the catalogue has freezer layouts" },
+        { "key": "Budget-Range", "label": "Budget", "question": "What's your budget?", "type": "budget", "weight": 3, "required": true, "ask": false,
+          "options": ["10k-20k", "20k-30k", "30k-50k", "50k+"],
+          "_note": "ask=false until fridges have prices; required so every new/edited fridge gets one" },
+        { "key": "Machine-Brand", "label": "Brand", "question": "Any brand preference?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Godrej", "Haier", "LG", "Panasonic", "Samsung", "Whirlpool"], "no_preference": "Any brand", "legacy_keys": ["Brand"] },
+        { "key": "Warranty", "label": "Warranty", "question": "How much warranty do you want?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["1 Year", "2 Years", "5 Years"], "no_preference": "Don't care" }
+      ]
+    },
+
+    "laptop": {
+      "label": "Laptops",
+      "features": [
+        { "key": "Usage Type", "label": "Main use", "question": "What will you mainly use it for?", "type": "choice", "weight": 3, "required": true, "ask": true,
+          "options": ["Student / Basic Work", "Office / Professional", "Gaming", "Content Creation / Video Editing", "Light Travel / Portable Use"] },
+        { "key": "Performance Level", "label": "Performance", "question": "How much performance do you need?", "type": "at_least", "weight": 3, "required": true, "ask": true,
+          "options": ["Basic (Web, Docs, Videos)", "Medium (Multitasking, Office Apps)", "High (Gaming / Heavy Software)", "Professional (Video Editing, 3D Modeling)"],
+          "aliases": { "Basic (Light Usage)": "Basic (Web, Docs, Videos)", "High (Gaming, Programming)": "High (Gaming / Heavy Software)" } },
+        { "key": "Battery Life Needed", "label": "Battery life", "question": "How much battery life do you need?", "type": "at_least", "weight": 2, "required": true, "ask": true,
+          "options": ["<5 hours", "5-8 hours", "8-10 hours", "10+ hours"] },
+        { "key": "Screen Preference", "label": "Screen", "question": "What screen suits you?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Compact / Portable (13-14\")", "Standard (15\")", "Large / Multi-tasking (16-17\")", "High Color Accuracy / Editing"], "no_preference": "No Preference",
+          "aliases": { "Compact (13-14\")": "Compact / Portable (13-14\")" } },
+        { "key": "Budget-Range", "label": "Budget", "question": "What's your budget?", "type": "budget", "weight": 3, "required": true, "ask": true,
+          "options": ["Below 50k INR", "50k-80k INR", "80k-1.2L INR", "1.2L+ INR"] },
+        { "key": "Brand Preference", "label": "Brand", "question": "Any brand preference?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Acer", "Apple", "Asus", "Dell", "HP", "Lenovo", "MSI", "Primebook", "Razer"], "no_preference": "Any brand" },
+        { "key": "Portability", "label": "Portability", "question": "How portable should it be?", "type": "at_least", "better": "first", "weight": 2, "required": true, "ask": true,
+          "options": ["Very Portable (<1.5kg)", "Moderate (1.5-2.5kg)", "Heavy / Desktop Replacement"] },
+        { "key": "Storage Type", "label": "Storage", "question": "Which storage type do you prefer?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["SSD (Faster Performance)", "HDD (Cheaper / High Capacity)", "SSD + HDD Combo"], "no_preference": "No Preference" },
+        { "key": "Warranty", "label": "Warranty", "question": "How much warranty do you want?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["1 Year", "2 Years", "3+ Years"], "no_preference": "Don't care" }
+      ]
+    },
+
+    "tv-(television)": {
+      "label": "TVs",
+      "features": [
+        { "key": "Screen Size", "label": "Screen size", "question": "What screen size suits you?", "type": "ordered", "weight": 3, "required": true, "ask": true,
+          "options": ["32\"", "43\"", "55\"", "65\"+"] },
+        { "key": "Display Type", "label": "Display", "question": "Which display type do you prefer?", "type": "choice", "weight": 2, "required": true, "ask": true,
+          "options": ["LED", "QLED", "OLED", "4K UHD"], "no_preference": "No Preference" },
+        { "key": "Smart Features", "label": "Smart features", "question": "Which smart features do you need?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Smart TV", "Android TV", "Non-Smart"], "also_matches": { "Smart TV": ["Android TV"] } },
+        { "key": "Use Case", "label": "Main use", "question": "What will you mainly use it for?", "type": "choice", "weight": 2, "required": true, "ask": true,
+          "options": ["Living Room", "Bedroom", "Gaming", "All-Purpose"], "wildcard": ["All-Purpose"] },
+        { "key": "Budget-Range", "label": "Budget", "question": "What's your budget?", "type": "budget", "weight": 3, "required": true, "ask": true,
+          "options": ["10k-20k", "20k-40k", "40k+"] },
+        { "key": "Machine-Brand", "label": "Brand", "question": "Any brand preference?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["LG", "Mi", "OnePlus", "Samsung", "Sony"], "no_preference": "Any brand" },
+        { "key": "Warranty", "label": "Warranty", "question": "How much warranty do you want?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["1 Year", "2 Years"], "no_preference": "Don't care" }
+      ]
+    },
+
+    "printer": {
+      "label": "Printers",
+      "features": [
+        { "key": "Type", "label": "Printer type", "question": "Which type are you looking for?", "type": "choice", "weight": 3, "required": true, "ask": true,
+          "options": ["Inkjet", "Laser", "All-in-One", "Photo Printer"], "no_preference": "No Preference" },
+        { "key": "Color Printing", "label": "Colour", "question": "Colour or black & white?", "type": "choice", "weight": 2, "required": true, "ask": true,
+          "options": ["Color", "Black & White"], "also_matches": { "Black & White": ["Color"] } },
+        { "key": "Connectivity", "label": "Connectivity", "question": "How will you connect to it?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["USB", "WiFi", "Ethernet"], "no_preference": "No Preference" },
+        { "key": "Duplex Printing", "label": "Double-sided printing", "question": "Do you need automatic double-sided printing?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Yes", "No"], "no_preference": "Don't care", "also_matches": { "No": ["Yes"] } },
+        { "key": "Print Speed", "label": "Print speed", "question": "How fast should it print?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["<10 ppm", "10-20 ppm", "20-30 ppm", "30+ ppm"], "no_preference": "Don't care" },
+        { "key": "Budget-Range", "label": "Budget", "question": "What's your budget?", "type": "budget", "weight": 3, "required": true, "ask": true,
+          "options": ["Under 10k", "10k-20k", "20k-30k", "30k+"] },
+        { "key": "Machine-Brand", "label": "Brand", "question": "Any brand preference?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Brother", "Canon", "Epson", "HP", "Samsung"], "no_preference": "Any brand" },
+        { "key": "Warranty", "label": "Warranty", "question": "How much warranty do you want?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["1 Year", "2 Years", "3+ Years"], "no_preference": "Don't care" }
+      ]
+    },
+
+    "drones": {
+      "label": "Drones",
+      "features": [
+        { "key": "Use Case", "label": "Main use", "question": "What will you mainly use it for?", "type": "choice", "weight": 3, "required": true, "ask": true,
+          "options": ["Photography", "Videography", "Recreational", "Industrial"] },
+        { "key": "Camera Quality", "label": "Camera", "question": "What camera quality do you need?", "type": "at_least", "weight": 2, "required": true, "ask": true,
+          "options": ["No Camera", "720p", "1080p", "4K"] },
+        { "key": "Flight Time", "label": "Flight time", "question": "How long should it fly per charge?", "type": "at_least", "weight": 2, "required": true, "ask": true,
+          "options": ["<10 mins", "10-20 mins", "20+ mins"] },
+        { "key": "Range", "label": "Range", "question": "How much range do you need?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["<500m", "500m-1km", "1km+"] },
+        { "key": "Budget-Range", "label": "Budget", "question": "What's your budget?", "type": "budget", "weight": 3, "required": true, "ask": true,
+          "options": ["5k-15k", "15k-40k", "40k+"] },
+        { "key": "Machine-Brand", "label": "Brand", "question": "Any brand preference?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Autel", "DJI", "Parrot", "Ryze"], "no_preference": "Any brand" },
+        { "key": "Warranty", "label": "Warranty", "question": "How much warranty do you want?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["1 Year", "2 Years"], "no_preference": "Don't care", "aliases": { "Don't care": null } }
+      ]
+    },
+
+    "earphones": {
+      "label": "Headphones & Earphones",
+      "features": [
+        { "key": "Type", "label": "Type", "question": "Which type are you looking for?", "type": "choice", "weight": 3, "required": true, "ask": true,
+          "options": ["Wired", "Neckband", "True Wireless (TWS)", "Wireless Headphones"], "aliases": { "Wireless": "Wireless Headphones" } },
+        { "key": "Use Case", "label": "Main use", "question": "What will you mainly use them for?", "type": "choice", "weight": 2, "required": true, "ask": true,
+          "options": ["Music", "Gaming", "Calls / Meetings", "Workout", "Travel", "All-Purpose"], "wildcard": ["All-Purpose"] },
+        { "key": "Sound Preference", "label": "Sound", "question": "What sound do you prefer?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Balanced", "Bass Heavy", "Treble Focused"], "no_preference": "No Preference" },
+        { "key": "Noise Cancellation", "label": "Noise cancellation", "question": "Do you want noise cancellation?", "type": "choice", "weight": 2, "required": true, "ask": true,
+          "options": ["Yes (ANC)", "No"], "no_preference": "Doesn't Matter", "also_matches": { "No": ["Yes (ANC)"] } },
+        { "key": "Battery Life", "label": "Battery life", "question": "How much battery life do you need?", "type": "at_least", "weight": 2, "required": true, "ask": true,
+          "options": ["<6 hours", "6-12 hours", "12+ hours"] },
+        { "key": "Water Resistance", "label": "Water resistance", "question": "How water-resistant should they be?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["None", "IPX4", "IPX5", "IPX7"], "ui_exclude": ["None"], "no_preference": "Not Important",
+          "aliases": { "Not Important": "None" } },
+        { "key": "Budget-Range", "label": "Budget", "question": "What's your budget?", "type": "budget", "weight": 3, "required": true, "ask": true,
+          "options": ["Below 2k INR", "2k-5k INR", "5k-10k INR", "10k+ INR"] },
+        { "key": "Brand Preference", "label": "Brand", "question": "Any brand preference?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Apple", "boAt", "CMF", "JBL", "Nothing", "OnePlus", "Realme", "Samsung", "Sony"], "no_preference": "Any brand" },
+        { "key": "Warranty", "label": "Warranty", "question": "How much warranty do you want?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["6 Months", "1 Year", "2 Years"], "no_preference": "Don't Care" }
+      ]
+    },
+
+    "powerbanks": {
+      "label": "Power Banks",
+      "features": [
+        { "key": "Capacity", "label": "Capacity", "question": "How much capacity do you need?", "type": "ordered", "weight": 3, "required": true, "ask": true,
+          "options": ["<5000 mAh", "5000-10000 mAh", "10000-20000 mAh", "20000+ mAh"] },
+        { "key": "Ports", "label": "Ports", "question": "How many devices do you charge at once?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["1", "2", "3+"] },
+        { "key": "Fast Charging", "label": "Fast charging", "question": "Do you need fast charging?", "type": "choice", "weight": 2, "required": true, "ask": true,
+          "options": ["Yes", "No"], "no_preference": "Doesn't Matter", "also_matches": { "No": ["Yes"] } },
+        { "key": "Type", "label": "Type", "question": "Which type are you looking for?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Standard", "Solar", "Wireless"] },
+        { "key": "Budget-Range", "label": "Budget", "question": "What's your budget?", "type": "budget", "weight": 3, "required": true, "ask": true,
+          "options": ["500-1000", "1000-2000", "2000+"] },
+        { "key": "Machine-Brand", "label": "Brand", "question": "Any brand preference?", "type": "choice", "weight": 1, "required": true, "ask": true,
+          "options": ["Ambrane", "Anker", "Realme", "Xiaomi"], "no_preference": "Any brand" },
+        { "key": "Warranty", "label": "Warranty", "question": "How much warranty do you want?", "type": "at_least", "weight": 1, "required": true, "ask": true,
+          "options": ["6 Months", "1 Year"], "no_preference": "Don't care" }
+      ]
+    }
+  }
+}

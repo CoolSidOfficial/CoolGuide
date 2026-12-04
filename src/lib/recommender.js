@@ -1,16 +1,19 @@
 import { API_BASE } from "./site";
 import { getCategory } from "./categories";
+import { explainProduct, isBudget } from "./schema";
 
 // ── API ──────────────────────────────────────────────────────────────────────
 // Contract (FastAPI, see /openapi.json):
 //   POST /recommend  { category: string, filters: { [question]: answer } }
-//   200 → { recommendations: RawProduct[] }   400 → { detail: string }
+//   200 → { recommendations: RawProduct[], explanations?: [], meta?: { notice?, ignored_answers?, … } }
+//   400 → { detail: string }
 // RawProduct shape varies per category: `id`, `name` and `product_link` are
 // present for most categories but not all; the remaining keys are the
 // product's attribute values, using the same question labels as the Glider.
 
 export class RecommenderError extends Error {}
 
+/** @returns {Promise<{ products: Product[], meta: object }>} */
 export async function fetchRecommendations(categorySlug, filters, { signal } = {}) {
   let res;
   try {
@@ -44,7 +47,8 @@ export async function fetchRecommendations(categorySlug, filters, { signal } = {
   }
 
   const list = Array.isArray(data?.recommendations) ? data.recommendations : [];
-  return dedupe(list.map((raw) => normalizeProduct(raw, categorySlug)));
+  const meta = data?.meta && typeof data.meta === "object" ? data.meta : {};
+  return { products: dedupe(list.map((raw) => normalizeProduct(raw, categorySlug))), meta };
 }
 
 // ── Normalisation ────────────────────────────────────────────────────────────
@@ -119,6 +123,8 @@ export function normalizeProduct(raw, categorySlug) {
     brand,
     link,
     attributes,
+    // Scored attributes in canonical form, used for the match breakdown.
+    raw: Object.fromEntries(Object.entries(raw || {}).filter(([k, v]) => !META_KEYS.has(k) && (typeof v === "string" || typeof v === "number"))),
   };
 }
 
@@ -162,25 +168,45 @@ export function attributeFor(product, questionKey) {
 }
 
 /**
- * @returns {{ checked: Array<{question, answer, value, matched}>, matched: number, total: number }}
+ * How a product compares with each answer, using the recommender's own rules
+ * (exact, "or better", one step away, price-range overlap).
+ * @returns {{ checked: Array<{question, label, answer, value, matched, partial, note}>, matched, partial, total, score }}
  * `total` counts only answers the product has catalogue data for.
  */
 export function matchAgainst(product, answers) {
+  const ex = explainProduct(product, answers);
+  if (!ex) return literalMatch(product, answers);
+  const checked = ex.checks
+    .filter((c) => c.status !== "unknown")
+    .map((c) => {
+      const matched = c.status === "matched";
+      const partial = c.status === "partial";
+      let note = null;
+      if (matched && c.value !== c.answer) note = `meets your “${c.answer}”`;
+      // Budget partial credit: 0.6 = cheaper than the range, 0.4 = up to 10% over (see schema).
+      else if (partial) note = isBudget(product.category, c.key) ? (c.similarity >= 0.5 ? "under your budget" : "slightly over your budget") : `close to your “${c.answer}”`;
+      return { question: c.key, label: c.label, answer: c.answer, value: String(c.value), matched, partial, note, similarity: c.similarity };
+    });
+  const total = checked.length;
+  return {
+    checked,
+    matched: checked.filter((c) => c.matched).length,
+    partial: checked.filter((c) => c.partial).length,
+    total,
+    // Share of comparable answers satisfied, with partial credit.
+    fit: total ? checked.reduce((a, c) => a + c.similarity, 0) / total : 0,
+    score: ex.score,
+  };
+}
+
+function literalMatch(product, answers) {
   const checked = [];
   for (const [question, answer] of Object.entries(answers || {})) {
     const attr = attributeFor(product, question);
     if (!attr) continue;
-    checked.push({
-      question,
-      label: prettifyKey(question),
-      answer,
-      value: attr.value,
-      matched: normVal(attr.value) === normVal(answer),
-    });
+    const matched = normVal(attr.value) === normVal(answer);
+    checked.push({ question, label: prettifyKey(question), answer, value: attr.value, matched, partial: false, note: null, similarity: matched ? 1 : 0 });
   }
-  return {
-    checked,
-    matched: checked.filter((c) => c.matched).length,
-    total: checked.length,
-  };
+  const matched = checked.filter((c) => c.matched).length;
+  return { checked, matched, partial: 0, total: checked.length, fit: checked.length ? matched / checked.length : 0, score: 0 };
 }

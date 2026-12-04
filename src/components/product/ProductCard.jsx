@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ArrowUpRight, Bookmark, BookmarkCheck, Check, ChevronDown, GitCompareArrows, Minus } from "lucide-react";
+import { ArrowUpRight, Bookmark, BookmarkCheck, Check, ChevronDown, CircleDot, GitCompareArrows, Minus } from "lucide-react";
 import { CategoryTile } from "@/components/ui/CategoryIcon";
 import { getCategory, shortLabel } from "@/lib/categories";
 import { matchAgainst } from "@/lib/recommender";
@@ -29,7 +29,7 @@ export default function ProductCard({ product, answers, label, maxSpecs = 4, cla
   const saved = isSaved(product.uid);
   const match = answers ? matchAgainst(product, answers) : null;
   const specs = product.attributes.filter((a) => !BRAND_KEYS.has(a.key)).slice(0, maxSpecs);
-  const pct = match?.total ? Math.round((match.matched / match.total) * 100) : 0;
+  const pct = match?.total ? Math.round(match.fit * 100) : 0;
 
   return (
     <article
@@ -91,7 +91,9 @@ export default function ProductCard({ product, answers, label, maxSpecs = 4, cla
               <span className="font-semibold text-fg">
                 Matches {match.matched} of {match.total}
               </span>{" "}
-              <span className="text-muted">of your answers</span>
+              <span className="text-muted">
+                of your answers{match.partial ? `, close on ${match.partial}` : ""}
+              </span>
             </span>
             <ChevronDown
               className={`h-4 w-4 shrink-0 text-subtle transition-transform ${showMatch ? "rotate-180" : ""}`}
@@ -107,13 +109,22 @@ export default function ProductCard({ product, answers, label, maxSpecs = 4, cla
                 <li key={c.question} className="flex items-start gap-2">
                   {c.matched ? (
                     <Check className="mt-px h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+                  ) : c.partial ? (
+                    <CircleDot className="mt-px h-3.5 w-3.5 shrink-0 text-accent/60" aria-hidden />
                   ) : (
                     <Minus className="mt-px h-3.5 w-3.5 shrink-0 text-warn" aria-hidden />
                   )}
                   <span className="text-muted">
-                    <span className="sr-only">{c.matched ? "Matches: " : "Differs: "}</span>
+                    <span className="sr-only">{c.matched ? "Matches: " : c.partial ? "Close: " : "Differs: "}</span>
                     <span className="text-fg/90">{c.label}:</span>{" "}
-                    {c.matched ? c.value : <>you chose {c.answer}; this is {c.value}</>}
+                    {c.matched || c.partial ? (
+                      <>
+                        {c.value}
+                        {c.note && <span className="text-subtle"> — {c.note}</span>}
+                      </>
+                    ) : (
+                      <>you chose {c.answer}; this is {c.value}</>
+                    )}
                   </span>
                 </li>
               ))}

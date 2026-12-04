@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Bookmark,
   Check,
+  CircleDot,
   GitCompareArrows,
   Plus,
   Search,
@@ -70,18 +71,20 @@ function Verdict({ products, model, answers, category }) {
   const { fit, differCount, rows } = model;
   let personal = null;
   if (fit) {
-    const top = Math.max(...fit.map((f) => f.matched));
-    const leaders = fit.map((f, i) => ({ f, i })).filter((x) => x.f.matched === top);
+    // Rank by the recommender's score (partial credit included), then exact matches.
+    const rank = (f) => f.score * 100 + f.matched / 100;
+    const top = Math.max(...fit.map(rank));
+    const leaders = fit.map((f, i) => ({ f, i })).filter((x) => rank(x.f) === top);
     if (top > 0 && leaders.length === 1) {
       const { f, i } = leaders[0];
       personal = (
         <>
           Based on your saved answers, <strong className="text-fg">{products[i].shortTitle || products[i].title}</strong>{" "}
-          matches the most ({f.matched} of {f.total} comparable answers).
+          fits them best ({f.matched} of {f.total} comparable answers match{f.partial ? `, ${f.partial} close` : ""}).
         </>
       );
     } else if (top > 0) {
-      personal = <>These products match your saved answers equally well ({top} each). Look at the differences below to decide.</>;
+      personal = <>These products fit your saved answers equally well. Look at the differences below to decide.</>;
     } else {
       personal = <>None of these products match your saved answers on the attributes we have data for.</>;
     }
@@ -384,9 +387,11 @@ export default function CompareView() {
                       ) : (
                         <span className={`inline-flex items-start gap-1.5 ${r.differs ? "text-fg" : "text-muted"}`}>
                           {fit?.matched && <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />}
+                          {fit?.partial && <CircleDot className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent/60" aria-hidden />}
                           <span>
                             {v}
                             {fit?.matched && <span className="sr-only"> (matches your answer)</span>}
+                            {fit?.partial && <span className="sr-only"> (close to your answer)</span>}
                           </span>
                         </span>
                       )}
@@ -407,6 +412,11 @@ export default function CompareView() {
           {model.fit && (
             <span className="inline-flex items-center gap-1.5">
               <Check className="h-3 w-3 text-accent" aria-hidden /> Matches your saved answer
+            </span>
+          )}
+          {model.fit && (
+            <span className="inline-flex items-center gap-1.5">
+              <CircleDot className="h-3 w-3 text-accent/60" aria-hidden /> Close to it
             </span>
           )}
           <span>“Not listed” means our catalogue has no value — we don&apos;t guess.</span>

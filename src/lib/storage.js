@@ -1,0 +1,98 @@
+"use client";
+
+import { useCallback, useSyncExternalStore } from "react";
+
+// Device-local persistence for the buying profile. Nothing here is sent to a
+// server: there is no profile API yet (see README → "Backend requirements").
+
+export const KEYS = {
+  shortlist: "cg:shortlist",       // Product[]
+  compare: "cg:compare",           // Product[] (max COMPARE_LIMIT, one category)
+  comparisons: "cg:comparisons",   // { id, category, products, savedAt }[]
+  answers: "cg:answers",           // { [categorySlug]: { answers, updatedAt } }
+};
+
+export const COMPARE_LIMIT = 3;
+
+const EVENT = "cg-storage";
+const cache = new Map(); // key -> { raw, value }
+
+function read(key, fallback) {
+  if (typeof window === "undefined") return fallback;
+  let raw = null;
+  try {
+    raw = window.localStorage.getItem(key);
+  } catch {
+    return fallback;
+  }
+  const hit = cache.get(key);
+  if (hit && hit.raw === raw) return hit.value;
+  let value = fallback;
+  if (raw) {
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      value = fallback;
+    }
+  }
+  cache.set(key, { raw, value });
+  return value;
+}
+
+export function writeStore(key, value) {
+  try {
+    if (value === undefined || value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage full or blocked: profile features degrade silently */
+  }
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: key }));
+}
+
+export function readStore(key, fallback) {
+  return read(key, fallback);
+}
+
+function subscribe(callback) {
+  const onStorage = () => callback();
+  window.addEventListener("storage", onStorage); // other tabs
+  window.addEventListener(EVENT, onStorage);     // this tab
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(EVENT, onStorage);
+  };
+}
+
+/** Subscribe a component to one localStorage key. Server render uses `fallback`. */
+export function useStore(key, fallback) {
+  const value = useSyncExternalStore(
+    subscribe,
+    () => read(key, fallback),
+    () => fallback
+  );
+  const set = useCallback(
+    (next) => {
+      const current = read(key, fallback);
+      writeStore(key, typeof next === "function" ? next(current) : next);
+    },
+    [key, fallback]
+  );
+  return [value, set];
+}
+
+/** True after hydration; lets UI avoid flashing empty states for stored data. */
+export function useHydrated() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+}
+
+// Stable empty defaults (a new [] each render would break snapshot caching).
+export const EMPTY_LIST = Object.freeze([]);
+export const EMPTY_OBJ = Object.freeze({});
+
+export function clearProfile() {
+  Object.values(KEYS).forEach((k) => writeStore(k, null));
+}

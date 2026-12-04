@@ -1,135 +1,37 @@
-"use client"
+import { MessagesSquare } from "lucide-react";
+import ContactForm from "@/components/contact/ContactForm";
+import { EXTERNAL } from "@/lib/site";
 
-import { useState } from "react"
-import Navbar from "../Components/main/Navbar"
-import Footer from "../Components/Footer"
+export const metadata = {
+  title: "Contact",
+  description: "Questions, feedback or a product you'd like CoolGuide to cover? Get in touch.",
+  alternates: { canonical: "/contact" },
+};
 
-function Contact() {
-
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: ""
-  })
-
-  const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value
-    })
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-
-    try {
-      const res = await fetch("https://recommender.20.219.12.237.nip.io/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          message: form.message
-        })
-      })
-
-      const data = await res.json()
-      console.log(data)
-
-      alert("Message sent successfully!")
-
-      setForm({
-        name: "",
-        email: "",
-        message: ""
-      })
-
-    } catch (error) {
-      console.error(error)
-      alert("Failed to send message")
-    }
-  }
-
+export default function ContactPage() {
   return (
-    <>
-      <Navbar />
-
-      <div className="min-h-screen px-6 py-10">
-        <div className="max-w-6xl mx-auto flex flex-col xl:flex-row items-center xl:items-start gap-12">
-
-          {/* Left Text Section */}
-          <div className="text-white text-center xl:text-left flex-1">
-            <h1 className="text-4xl md:text-5xl xl:text-6xl font-mono mb-4">
-              Contact Us
-            </h1>
-
-            <p className="text-xl md:text-2xl xl:text-3xl font-mono mb-2">
-              Let&apos;s get in Touch.
+    <div className="container-page grid gap-12 py-12 sm:py-16 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
+      <header>
+        <p className="eyebrow">Contact</p>
+        <h1 className="h-display mt-4 text-[clamp(2rem,4.2vw,3rem)]">Let&apos;s talk.</h1>
+        <p className="lead mt-4">
+          Questions about a recommendation, feedback on the site, or a category you&apos;d like us to cover —
+          we read every message.
+        </p>
+        <div className="card mt-8 flex items-start gap-4 p-5">
+          <MessagesSquare className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
+          <div>
+            <p className="text-sm font-medium text-fg">Need buying advice?</p>
+            <p className="mt-1 text-sm text-muted">
+              The community is often the fastest way to hear from people who own the product.{" "}
+              <a href={EXTERNAL.forum} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                Ask the community
+              </a>
             </p>
-
-            <p className="text-xl md:text-2xl xl:text-3xl font-mono mb-4">
-              Or just reach out manually to
-            </p>
-
-            <a
-              className="text-xl md:text-2xl xl:text-3xl underline break-all"
-              href="mailto:siddhantjainmvm@gmail.com"
-            >
-              siddhantjainmvm@gmail.com
-            </a>
           </div>
-
-          {/* Form Section */}
-          <form
-            onSubmit={handleSubmit}
-            className="flex flex-col w-full max-w-xl"
-          >
-            <input
-              type="text"
-              name="name"
-              placeholder="Enter your Name"
-              value={form.name}
-              onChange={handleChange}
-              className="w-full text-white bg-[#1e2d5a] rounded-2xl p-4 text-lg mb-6"
-              required
-            />
-
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your Email"
-              value={form.email}
-              onChange={handleChange}
-              className="w-full text-white bg-[#1e2d5a] rounded-2xl p-4 text-lg mb-6"
-              required
-            />
-
-            <textarea
-              name="message"
-              placeholder="Please enter your message"
-              rows="6"
-              value={form.message}
-              onChange={handleChange}
-              className="w-full text-white bg-[#1e2d5a] rounded-2xl p-4 text-lg mb-6"
-              required
-            />
-
-            <button
-              type="submit"
-              className="w-full md:w-64 bg-blue-600 text-white text-lg md:text-2xl p-3 rounded-xl font-medium hover:bg-blue-700 transition"
-            >
-              Submit Form →
-            </button>
-          </form>
-
         </div>
-      </div>
-
-      <Footer />
-    </>
-  )
+      </header>
+      <ContactForm />
+    </div>
+  );
 }
-
-export default Contact

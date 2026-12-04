@@ -1,154 +1,152 @@
-import Navbar from "../Components/main/Navbar";
-import Footer from "../Components/Footer";
-// function about(){
-//     return(
-//         <>
-//         <Navbar/>
-//         <header className="text-white justify-center text-center flex   flex-col bg-slate-400 w-auto h-80">
-//             <div className="text-5xl">About Coolguide</div>
-//             <div>Your trusted companion in navigating the complex world of electronics.</div>
-//         </header>
-//             </>
-//     )
-// }
-// export default about;
+import Link from "next/link";
+import {
+  ArrowRight,
+  Compass,
+  GitCompareArrows,
+  ListChecks,
+  MessagesSquare,
+  ShieldCheck,
+  UserRoundCog,
+} from "lucide-react";
+import { CATEGORIES, gliderHref, shortLabel } from "@/lib/categories";
+import { GUIDES } from "@/lib/guides";
+import { CategoryTile } from "@/components/ui/CategoryIcon";
+import { EXTERNAL } from "@/lib/site";
 
-import React from 'react';
-import { Users, Zap, MessageCircle, ShieldCheck, Laptop, Battery, Fan } from 'lucide-react';
+export const metadata = {
+  title: "About CoolGuide",
+  description:
+    "What CoolGuide is, why it exists, and exactly how its recommendations, comparisons and buying profile work.",
+  alternates: { canonical: "/about" },
+};
 
-function App() {
+const HOW = [
+  {
+    icon: Compass,
+    title: "How recommendations work",
+    body: "You answer category-specific questions — budget, usage, preferences. Your answers are sent to the CoolGuide recommender, which selects products from our curated catalogue. Each product card then shows, attribute by attribute, which of your answers it matches and where it differs.",
+  },
+  {
+    icon: GitCompareArrows,
+    title: "How comparisons are generated",
+    body: "Comparisons line up the attributes our catalogue holds for each product. Rows where values differ are flagged, and anything we don't have is shown as “Not listed” rather than guessed. The summary is computed from those same attributes — no invented scores.",
+  },
+  {
+    icon: UserRoundCog,
+    title: "What personalization means",
+    body: "If you choose to save your answers, CoolGuide uses them to re-run recommendations and to check comparisons against what you said matters. Your profile holds only what you explicitly saved, lives in your browser, and can be edited or deleted at any time.",
+  },
+  {
+    icon: MessagesSquare,
+    title: "Where the community fits",
+    body: "The CoolGuide community is where people ask questions before buying and share how products hold up. Community posts are written by people and are kept separate from anything automated.",
+  },
+];
+
+const PRINCIPLES = [
+  "We never invent prices, ratings, reviews or specifications.",
+  "Missing data is shown as missing.",
+  "Labels like “Closest match” only appear when the data supports them.",
+  "Retailer and affiliate links are disclosed on every page.",
+];
+
+export default function AboutPage() {
   return (
-      
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-950 ">
-                <Navbar/>
-      {/* Hero Section */}
-      <div className="relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-          <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
-              Making Tech Choices 
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-cyan-500"> Simple & Social</span>
-            </h1>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              We combine expert knowledge, community wisdom, and smart tech to help you find the perfect electronics for your needs.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Mission Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl dark:shadow-gray-900/50 p-8 md:p-12">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">Why We Started CoolGuide</h2>
-              <p className="text-gray-600 dark:text-gray-300 mb-4">
-               Remember the last time you spent hours comparing products, reading countless reviews, and still feeling unsure about your tech purchase? We &apos; ve been there too.
-              </p>
-              <p className="text-gray-600 dark:text-gray-300">
-                That&apos;s why we built CoolGuide — to transform the way you make tech decisions. No more endless tabs, conflicting reviews, or post-purchase regrets. Just straightforward, personalized recommendations backed by real community discussions.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-6">
-              <div className="flex flex-col items-center text-center p-6 bg-gray-50 dark:bg-gray-700 rounded-xl">
-                <Laptop className="w-12 h-12 text-blue-500 mb-4" />
-                <span className="text-4xl font-bold text-gray-900 dark:text-white mb-2">50K+</span>
-                <span className="text-gray-600 dark:text-gray-300">Products Analyzed</span>
-              </div>
-              <div className="flex flex-col items-center text-center p-6 bg-gray-50 dark:bg-gray-700 rounded-xl">
-                <Users className="w-12 h-12 text-green-500 mb-4" />
-                <span className="text-4xl font-bold text-gray-900 dark:text-white mb-2">100K+</span>
-                <span className="text-gray-600 dark:text-gray-300">Active Users</span>
-              </div>
-              <div className="flex flex-col items-center text-center p-6 bg-gray-50 dark:bg-gray-700 rounded-xl">
-                <MessageCircle className="w-12 h-12 text-purple-500 mb-4" />
-                <span className="text-4xl font-bold text-gray-900 dark:text-white mb-2">250K+</span>
-                <span className="text-gray-600 dark:text-gray-300">Community Discussions</span>
-              </div>
-              <div className="flex flex-col items-center text-center p-6 bg-gray-50 dark:bg-gray-700 rounded-xl">
-                <ShieldCheck className="w-12 h-12 text-red-500 mb-4" />
-                <span className="text-4xl font-bold text-gray-900 dark:text-white mb-2">98%</span>
-                <span className="text-gray-600 dark:text-gray-300">Satisfaction Rate</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* How It Works */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">How CoolGuide Works</h2>
-        <div className="grid md:grid-cols-3 gap-8">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg dark:shadow-gray-900/50">
-            <div className="bg-blue-100 dark:bg-blue-900/50 w-12 h-12 rounded-full flex items-center justify-center mb-4">
-              <Zap className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">Smart Recommendations</h3>
-            <p className="text-gray-600 dark:text-gray-300">
-              Our AI analyzes your preferences, budget, and needs to suggest the perfect electronics for you. No more analysis paralysis!
-            </p>
-          </div>
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg dark:shadow-gray-900/50">
-            <div className="bg-green-100 dark:bg-green-900/50 w-12 h-12 rounded-full flex items-center justify-center mb-4">
-              <MessageCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">Real-time Community</h3>
-            <p className="text-gray-600 dark:text-gray-300">
-              Share product links and instantly join discussions with others considering the same item. Get real insights from real users.
-            </p>
-          </div>
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg dark:shadow-gray-900/50">
-            <div className="bg-purple-100 dark:bg-purple-900/50 w-12 h-12 rounded-full flex items-center justify-center mb-4">
-              <ShieldCheck className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">Expert Validation</h3>
-            <p className="text-gray-600 dark:text-gray-300">
-              Our tech experts verify product claims and provide unbiased insights to ensure you make informed decisions.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Popular Categories */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">What We Cover</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg dark:shadow-gray-900/50 text-center hover:transform hover:scale-105 transition-transform duration-300">
-            <Laptop className="w-12 h-12 text-blue-500 dark:text-blue-400 mx-auto mb-4" />
-            <h3 className="font-semibold text-gray-900 dark:text-white">Laptops</h3>
-          </div>
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg dark:shadow-gray-900/50 text-center hover:transform hover:scale-105 transition-transform duration-300">
-            <Battery className="w-12 h-12 text-green-500 dark:text-green-400 mx-auto mb-4" />
-            <h3 className="font-semibold text-gray-900 dark:text-white">Power Banks</h3>
-          </div>
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg dark:shadow-gray-900/50 text-center hover:transform hover:scale-105 transition-transform duration-300">
-            <Fan className="w-12 h-12 text-purple-500 dark:text-purple-400 mx-auto mb-4" />
-            <h3 className="font-semibold text-gray-900 dark:text-white">Air Purifiers</h3>
-          </div>
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg dark:shadow-gray-900/50 text-center hover:transform hover:scale-105 transition-transform duration-300">
-            <div className="relative w-12 h-12 mx-auto mb-4">
-              <span className="absolute inset-0 flex items-center justify-center text-red-500 dark:text-red-400 text-2xl font-bold">+</span>
-            </div>
-            <h3 className="font-semibold text-gray-900 dark:text-white">And More</h3>
-          </div>
-        </div>
-      </div>
-
-      {/* Footer CTA */}
-      <div className="bg-gradient-to-r from-blue-600 to-cyan-500 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white mb-6">Ready to make smarter tech decisions?</h2>
-          <p className="text-xl text-white/90 mb-8">
-            Join our community of tech enthusiasts and never make a regrettable purchase again.
+    <div className="pb-20">
+      <section className="border-b border-line/[0.06]">
+        <div className="container-page py-14 sm:py-20">
+          <p className="eyebrow">About CoolGuide</p>
+          <h1 className="h-display mt-5 max-w-3xl">Buying electronics shouldn&apos;t take twenty open tabs.</h1>
+          <p className="lead mt-6 max-w-2xl">
+            CoolGuide helps people discover, compare and choose electronics based on their own needs — not
+            on whichever product shouts the loudest. We turn “what should I buy?” into a short, explained list.
           </p>
-          <a href="/glider" className="bg-white text-blue-600 dark:bg-gray-900 dark:text-white px-8 py-3 rounded-full font-semibold hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-300">
-            Get Started — It&apos;s Free
-          </a>
         </div>
-      </div>
-      <Footer/>
+      </section>
+
+      <section className="container-page grid gap-10 py-16 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h2 className="h-section">Why it exists</h2>
+          <div className="mt-5 space-y-4 text-base leading-relaxed text-muted">
+            <p>
+              The best-rated product isn&apos;t always the right one. A laptop that&apos;s perfect for a gamer is a
+              poor choice for a student who needs all-day battery and a light bag. Most buying advice ignores
+              that difference.
+            </p>
+            <p>
+              CoolGuide starts from you: your budget, how you&apos;ll use the product, and the trade-offs you&apos;re
+              willing to make. Then it shows products that fit, explains why, and makes it easy to compare the
+              finalists.
+            </p>
+          </div>
+        </div>
+        <div className="card p-6 sm:p-8">
+          <div className="flex items-center gap-2 text-accent">
+            <ShieldCheck className="h-5 w-5" aria-hidden />
+            <h2 className="text-sm font-semibold uppercase tracking-[0.14em]">Our trust principles</h2>
+          </div>
+          <ul className="mt-5 space-y-3">
+            {PRINCIPLES.map((p) => (
+              <li key={p} className="flex items-start gap-3 text-sm leading-relaxed text-muted">
+                <ListChecks className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden /> {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-y border-line/[0.06] bg-surface/40">
+        <div className="container-page py-16">
+          <h2 className="h-section">How CoolGuide works</h2>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">
+            {HOW.map(({ icon: Icon, title, body }) => (
+              <div key={title} className="card p-6">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                  <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+                </span>
+                <h3 className="mt-4 text-lg font-semibold tracking-tight text-fg">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="container-page py-16">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <h2 className="h-section">What we cover</h2>
+          <p className="text-sm text-muted">
+            {CATEGORIES.length} categories · {GUIDES.length} buying guides
+          </p>
+        </div>
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {CATEGORIES.map((c) => (
+            <li key={c.slug}>
+              <Link href={gliderHref(c)} className="card card-interactive flex items-center gap-3 p-4">
+                <CategoryTile icon={c.icon} size="sm" />
+                <span className="text-sm font-medium text-fg">{shortLabel(c)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="container-page">
+        <div className="card flex flex-col items-start gap-6 p-8 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight text-fg">Ready to make a smarter choice?</h2>
+            <p className="mt-1 text-sm text-muted">It&apos;s free, and you don&apos;t need an account.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/glider" className="btn btn-primary">
+              Start discovering <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+            <a href={EXTERNAL.forum} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+              Join the community
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
-
-export default App;

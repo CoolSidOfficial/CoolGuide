@@ -1,157 +1,46 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { use } from "react";
-import { useEffect, useState } from "react";
-
-import Navbar from "@/app/Components/main/Navbar";
-import Footer from "@/app/Components/Footer";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { CATEGORIES, getCategory } from "@/lib/categories";
+import GliderFlow from "@/components/glider/GliderFlow";
 import filterOptions from "./filterOptions";
 
-export default function CategoryPage({ params }) {
+export function generateStaticParams() {
+  return CATEGORIES.filter((c) => filterOptions[c.slug]).map((c) => ({ category: c.slug }));
+}
 
-  const router = useRouter();
-  const { category } = use(params);
+export async function generateMetadata({ params }) {
+  const { category } = await params;
+  const c = getCategory(category);
+  if (!c) return { title: "Category not found" };
+  return {
+    title: `Find the right ${c.singular} for you`,
+    description: `Answer a few quick questions about budget, usage and preferences and get recommendations for ${c.plural} with every match explained.`,
+    alternates: { canonical: `/category/${c.slug}` },
+  };
+}
 
-  const selected_category = category;
-
-  const [step, setStep] = useState(0);
-  const [selected, setSelected] = useState({});
-  const [results, setResults] = useState([]);
-
-  if (!filterOptions[selected_category]) {
-    return <div>Invalid or missing category: {selected_category}</div>;
-  }
-
-  const filter_key = Object.keys(filterOptions[selected_category]["options"]);
-  const current_filter_key = filter_key[step];
-
-  function handleclick(val) {
-    setSelected(prev => ({
-      ...prev,
-      [current_filter_key]: val
-    }));
-
-    setStep(prev => prev + 1);
-  }
-
-  useEffect(() => {
-    if (step >= filter_key.length) {
-      sendData();
-    }
-  }, [step]);
-
-    async function sendData() {
-      try {
-
-        const res = await fetch("https://recommender.20.219.12.237.nip.io/recommend", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            category: selected_category,
-            filters: selected
-          })
-        });
-
-      const data = await res.json();
-
-      setResults(data.recommendations.slice(0,2));
-
-    } catch (err) {
-      console.error("Error sending data:", err);
-    }
-  }
-
-  if (step >= filter_key.length) {
-    return (
-      <div className="flex flex-col min-h-screen">
-
-        <Navbar />
-
-        <main className="flex-grow text-white text-center mt-20">
-
-          <h2 className="text-4xl font-mono">
-            Best Options For You
-          </h2>
-
-          <div className="flex justify-center gap-10 mt-12">
-
-            {results.map((product,index)=>(
-              
-              <div
-                key={index}
-                className="bg-black p-6 w-72 rounded-xl border border-gray-600 shadow-lg"
-              >
-
-                <h3 className="text-2xl mb-4">{product.name}</h3>
-
-                <a
-                  href={product.product_link}
-                  target="_blank"
-                  className="block mt-4 bg-white text-black p-2 rounded hover:bg-gray-300"
-                >
-                  View Product
-                </a>
-
-              </div>
-
-            ))}
-
-          </div>
-
-        </main>
-
-        <Footer />
-
-      </div>
-    );
-  }
+export default async function CategoryPage({ params }) {
+  const { category } = await params;
+  const c = getCategory(category);
+  if (!c || !filterOptions[c.slug]) notFound();
 
   return (
-    <div className="flex flex-col min-h-screen">
-
-      <Navbar />
-
-      <main className="flex-grow">
-
-        <div className="text-white text-4xl mx-4 m-10 xl:m-14 text-center font-mono">
-          Choose the best {category} according to your needs !!
-        </div>
-
-        {selected_category && (
-
-          <div className="font-mono text-white text-3xl">
-
-            <div className="text-center">
-              On the basis of {current_filter_key}
-            </div>
-
-            <div className="grid grid-cols-2 gap-6 m-6 mx-10 text-3xl">
-
-              {filterOptions[category]["options"]?.[current_filter_key]?.map((value)=>(
-                
-                <button
-                  key={value}
-                  onClick={()=>handleclick(value)}
-                  className="bg-black p-4 cursor-pointer hover:bg-slate-500 border border-gray-600 rounded-lg"
-                >
-                  {value}
-                </button>
-
+    <div className="container-page py-10 sm:py-14">
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-3xl space-y-4" aria-hidden>
+            <div className="skeleton h-8 w-72" />
+            <div className="skeleton mt-10 h-10 w-2/3" />
+            <div className="grid gap-3 pt-6 sm:grid-cols-2">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="skeleton h-14 rounded-xl" />
               ))}
-
             </div>
-
           </div>
-
-        )}
-
-      </main>
-
-      <Footer />
-
+        }
+      >
+        <GliderFlow slug={c.slug} />
+      </Suspense>
     </div>
   );
 }

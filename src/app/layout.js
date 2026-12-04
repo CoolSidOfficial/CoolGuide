@@ -1,18 +1,53 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import CompareTray, { CompareTraySpacer } from "@/components/product/CompareTray";
+import Toaster from "@/components/ui/Toaster";
+import { SITE } from "@/lib/site";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 export const metadata = {
-  title: "CoolGuide -An Electronic Guide you can't refuse",
-  description: "An Electronic Guide you can't refuse",
-  themeColor: "#030712",
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: "CoolGuide — Find the right electronics, not just the highest-rated ones",
+    template: "%s · CoolGuide",
+  },
+  description: SITE.description,
+  applicationName: SITE.name,
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    url: SITE.url,
+    title: "CoolGuide — Personal electronics buying intelligence",
+    description: SITE.description,
+  },
+  twitter: {
+    card: "summary",
+    title: "CoolGuide — Personal electronics buying intelligence",
+    description: SITE.description,
+  },
+};
+
+export const viewport = {
+  themeColor: "#0a0b0d",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark">
-      <body className={inter.className}>{children}</body>
+    <html lang="en" className={`dark ${inter.variable}`}>
+      <body className="flex min-h-screen flex-col font-sans">
+        <Navbar />
+        <main id="main" className="flex flex-1 flex-col">
+          {children}
+        </main>
+        <Footer />
+        <CompareTraySpacer />
+        <CompareTray />
+        <Toaster />
+      </body>
     </html>
   );
 }

@@ -1,53 +1,48 @@
-import React from 'react'
-import Navbar from '../Components/main/Navbar'
-import Footer from '../Components/Footer'
-import Link from 'next/link'
-  import Image from 'next/image'
-function guide() {
-  const Images=[
-    {id:1,src:"/buying-guide/Air-Purifier.png",alt:"purifier-image",slug:"air-purifier"},
-    {id:2,src:"/buying-guide/ac.png",alt:"Ac-Image",slug:"ac"},
-    {id:3,src:"/buying-guide/laptop.png",alt:"Laptop-Image",  slug:"laptop"},
-    {id:4,src:"/buying-guide/fridge.png",alt:"Fridge-Image",  slug:"fridge"},
-    {id:5,src:"/buying-guide/Earphones.png",alt:"Earphones-Image" ,slug:"earphones"},
-    {id:6,src:"/buying-guide/tv.png",alt:"Tv-Image",slug:"tv"},
-    {id:7,src:"/buying-guide/printers.png",alt:"Printers-Image",slug:"printer"},
-    {id:8,src:"/buying-guide/drones.png",alt:"Drones-Image",slug:"drones"},
-    {id:9,src:"/buying-guide/powerbanks.png",alt:"Powerbank-Image",slug:"powerbanks"},
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { GUIDES } from "@/lib/guides";
+import GuideCard from "@/components/guides/GuideCard";
+import SiteSearch from "@/components/search/SiteSearch";
 
+export const metadata = {
+  title: "Electronics buying guides",
+  description:
+    "Plain-language buying guides for laptops, TVs, earphones, air purifiers, ACs, fridges, drones, printers and power banks — what to check before you buy.",
+  alternates: { canonical: "/buying-guide" },
+};
 
-  ]
+export default function BuyingGuidesPage() {
   return (
+    <div className="container-page py-12 sm:py-16">
+      <header className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+        <div>
+          <p className="eyebrow">Buying guides</p>
+          <h1 className="h-display mt-4 text-[clamp(2rem,4.2vw,3rem)]">Know what to look for before you buy</h1>
+          <p className="lead mt-4 max-w-xl">
+            Each guide walks through the factors that actually change the experience of owning a product —
+            so you can read a spec sheet with confidence.
+          </p>
+        </div>
+        <SiteSearch size="md" placeholder="Search guides — e.g. TV, earbuds, AC" />
+      </header>
 
+      <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {GUIDES.map((g) => (
+          <li key={g.slug}>
+            <GuideCard guide={g} />
+          </li>
+        ))}
+      </ul>
 
-    <div className="min-h-screen flex flex-col">
-    <Navbar/>
-      <main className='bg-[#FFE3BE]  text-[#109BDB] flex-1 flex flex-col items-center m-1 '>
-         <div className='text-6xl font-extrabold font-serif p-1'>
-           Buying Guide 
-          </div>
-          <div className='grid grid-cols-3 gap-4 text-4xl m-4'>
-           {Images.map((item)=>(
-            <Link key={item.id} href={`/buying-guide/${item.slug}`}>
-
-            <Image
-            src={item.src}
-            alt={item.alt}
-            width={400}
-            height={450}
-            className="rounded-lg hover:scale-105 hover:opacity-90 transition duration-300 cursor-pointer object-cover "
-            />
-            </Link>
-           
-           ))
-
-           }
-          </div>
-      </main>
-      <Footer/>
+      <div className="card mt-14 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-semibold text-fg">Already know what matters to you?</h2>
+          <p className="mt-1 text-sm text-muted">Skip the reading and get recommendations matched to your answers.</p>
+        </div>
+        <Link href="/glider" className="btn btn-primary">
+          Start discovering <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      </div>
     </div>
-
-  )
+  );
 }
-
-export default guide

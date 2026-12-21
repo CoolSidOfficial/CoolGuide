@@ -2,7 +2,7 @@
 // (see README): the community forum and its authentication live there.
 export const SITE = {
   name: "CoolGuide",
-  url: "https://coolguide.live",
+  url: "https://cool-guide.com",
   tagline: "Personal electronics buying intelligence",
   description:
     "Discover, compare and choose electronics that fit your budget, priorities and real-world needs. Guided recommendations, side-by-side comparison and practical buying guides.",
@@ -10,8 +10,8 @@ export const SITE = {
 };
 
 export const EXTERNAL = {
-  forum: "https://forums-self.vercel.app/",
-  login: "https://forums-self.vercel.app/authenticate/login",
+  forum: "https://forums.cool-guide.com/",
+  login: "https://forums.cool-guide.com/authenticate/login",
 };
 
 export const API_BASE = "https://recommender.20.219.12.237.nip.io";

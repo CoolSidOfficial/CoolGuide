@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         <p>
           The community forum and sign-in are a separate service at{" "}
           <a href={EXTERNAL.forum} target="_blank" rel="noopener noreferrer">
-            forums-self.vercel.app
+            forums.cool-guide.com
           </a>
           , with its own data handling.
         </p>

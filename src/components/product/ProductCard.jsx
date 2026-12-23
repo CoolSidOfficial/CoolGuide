@@ -123,7 +123,7 @@ export default function ProductCard({ product, answers, label, maxSpecs = 4, cla
                         {c.note && <span className="text-subtle"> — {c.note}</span>}
                       </>
                     ) : (
-                      <>you chose {c.answer}; this is {c.value}</>
+                      <>you said “{c.said}”; this is {c.value}</>
                     )}
                   </span>
                 </li>

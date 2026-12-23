@@ -4,73 +4,13 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  Compass,
-  GitCompareArrows,
   MessagesSquare,
-  UserRoundCog,
   HelpCircle,
   PackageCheck,
   Users,
 } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { CategoryTile } from "@/components/ui/CategoryIcon";
-import SiteSearch from "@/components/search/SiteSearch";
-import { CATEGORIES, gliderHref, shortLabel } from "@/lib/categories";
 import { EXTERNAL } from "@/lib/site";
-
-// ── Pillars ─────────────────────────────────────────────────────────────────
-const PILLARS = [
-  {
-    icon: Compass,
-    title: "Personalized discovery",
-    body: "Answer a few questions about budget, usage and preferences. Get products from our catalogue that fit — and see exactly which of your answers each one matches.",
-    href: "/glider",
-    cta: "Start discovering",
-  },
-  {
-    icon: GitCompareArrows,
-    title: "Intelligent comparison",
-    body: "Put up to three products side by side. CoolGuide highlights where they actually differ, so you can skip the rows that don't change the decision.",
-    href: "/compare",
-    cta: "Compare products",
-  },
-  {
-    icon: UserRoundCog,
-    title: "Personal buying profile",
-    body: "Save your answers per category, shortlist products and keep comparisons. Re-run recommendations later with one click. Stored on your device — you stay in control.",
-    href: "/profile",
-    cta: "Open my profile",
-  },
-];
-
-export function Pillars() {
-  return (
-    <section className="section">
-      <div className="container-page">
-        <SectionHeading
-          eyebrow="How CoolGuide helps"
-          title="From “what should I buy?” to a confident decision"
-          description="Three tools that work together: discover what fits, compare what's left, and keep track of what matters to you."
-        />
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {PILLARS.map(({ icon: Icon, title, body, href, cta }) => (
-            <Link key={title} href={href} className="card card-interactive group flex flex-col p-6 sm:p-7">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent/20 bg-accent/10 text-accent">
-                <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-              </span>
-              <h3 className="mt-5 text-lg font-semibold tracking-tight text-fg">{title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{body}</p>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
-                {cta}
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // ── Comparison showcase (illustrative) ──────────────────────────────────────
 const SHOWCASE = [
@@ -89,7 +29,6 @@ export function ComparisonShowcase() {
       <div className="container-page grid items-center gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
         <div>
           <SectionHeading
-            eyebrow="Compare"
             title="See the differences that change the decision"
             description="Spec sheets bury what matters. CoolGuide lines products up attribute by attribute, flags every row where they differ, and checks each one against your own answers."
           />
@@ -167,63 +106,6 @@ export function ComparisonShowcase() {
   );
 }
 
-// ── Discover preview ────────────────────────────────────────────────────────
-const STEPS = [
-  { n: 1, t: "Category", d: "Pick what you're shopping for" },
-  { n: 2, t: "Budget & usage", d: "Tell us how you'll use it" },
-  { n: 3, t: "Preferences", d: "Only questions relevant to that category" },
-  { n: 4, t: "Results", d: "Products with your matches explained" },
-];
-
-export function DiscoverPreview() {
-  return (
-    <section className="section" id="discover">
-      <div className="container-page">
-        <SectionHeading
-          eyebrow="Discover"
-          title="Tell us what you need. We'll narrow it down."
-          description="Discover walks you through the questions that matter for each category — skip any you don't care about — then returns products from our catalogue with a transparent breakdown of how each one fits."
-        />
-
-        <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s) => (
-            <li key={s.n} className="flex items-start gap-3 rounded-xl border border-line/[0.06] p-4">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/10 text-xs font-semibold text-accent">
-                {s.n}
-              </span>
-              <span>
-                <span className="block text-sm font-semibold text-fg">{s.t}</span>
-                <span className="block text-xs leading-relaxed text-muted">{s.d}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        <div className="mt-10 max-w-2xl">
-          <SiteSearch />
-        </div>
-
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {CATEGORIES.map((c) => (
-            <li key={c.slug}>
-              <Link
-                href={gliderHref(c)}
-                className="card card-interactive group flex h-full items-center gap-3 p-4"
-              >
-                <CategoryTile icon={c.icon} size="sm" />
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-fg">{shortLabel(c)}</span>
-                  <span className="block text-xs text-subtle group-hover:text-accent">Find yours →</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
 // ── Featured picks ──────────────────────────────────────────────────────────
 // Curated retailer links maintained by the CoolGuide team. Prices and ratings
 // change constantly, so they are not hard-coded here — the retailer shows them.
@@ -251,7 +133,6 @@ export function Featured() {
     <section className="section border-t border-line/[0.06]">
       <div className="container-page">
         <SectionHeading
-          eyebrow="Featured"
           title="Picks from the CoolGuide team"
           description="A small, hand-maintained selection. Current price and availability are shown on the retailer's page."
           action={
@@ -306,7 +187,6 @@ export function Community() {
     <section className="section border-t border-line/[0.06] bg-surface/40">
       <div className="container-page grid items-center gap-12 lg:grid-cols-2">
         <SectionHeading
-          eyebrow="Community"
           title="Real questions. Real owners."
           description="Specs tell you what a product is. The CoolGuide community tells you what it's like to live with. Discussions are written by people, not generated."
           action={
@@ -334,31 +214,3 @@ export function Community() {
     </section>
   );
 }
-
-// ── Final CTA ───────────────────────────────────────────────────────────────
-export function FinalCta() {
-  return (
-    <section className="section">
-      <div className="container-page">
-        <div className="card relative overflow-hidden px-6 py-14 text-center sm:px-12">
-          <div className="pointer-events-none absolute left-1/2 top-0 h-48 w-[36rem] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" aria-hidden />
-          <div className="relative mx-auto max-w-2xl">
-            <h2 className="h-section">Make your next purchase with confidence.</h2>
-            <p className="lead mt-4">
-              A few questions. A short list that fits. Every recommendation explained.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/glider" className="btn btn-primary btn-lg">
-                Start discovering <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-              <Link href="/buying-guide" className="btn btn-secondary btn-lg">
-                Read a buying guide
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/ui/Logo";
-import { EXTERNAL } from "@/lib/site";
+import { EXTERNAL, MAIN_SITE } from "@/lib/site";
 
 const COLUMNS = [
   {
@@ -8,6 +8,7 @@ const COLUMNS = [
     links: [
       { label: "Discover", href: "/glider" },
       { label: "Compare", href: "/compare" },
+      { label: "Best value", href: "/best-value" },
       { label: "Buying Profile", href: "/profile" },
     ],
   },
@@ -22,7 +23,9 @@ const COLUMNS = [
   {
     heading: "Company",
     links: [
+      ...(MAIN_SITE ? [{ label: "All of CoolGuide", href: MAIN_SITE, external: true }] : []),
       { label: "About", href: "/about" },
+      { label: "Affiliate links", href: "/affiliate" },
       { label: "Contact", href: "/contact" },
       { label: "Privacy Policy", href: "/privacy" },
     ],
@@ -37,8 +40,7 @@ export default function Footer() {
           <div className="max-w-xs">
             <Logo />
             <p className="mt-4 text-sm leading-relaxed text-muted">
-              Compare smarter. Discover better. Buy confidently. CoolGuide helps you find electronics that
-              fit your needs — not just the highest-rated ones.
+              Tell us about you and find electronics that fit, with the reasons in plain words.
             </p>
           </div>
           {COLUMNS.map((col) => (

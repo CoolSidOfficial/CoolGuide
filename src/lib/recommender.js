@@ -1,6 +1,7 @@
 import { API_BASE } from "./site";
 import { getCategory } from "./categories";
 import { explainProduct, isBudget } from "./schema";
+import { plainAnswer } from "./plain";
 
 // ── API ──────────────────────────────────────────────────────────────────────
 // Contract (FastAPI, see /openapi.json):
@@ -94,7 +95,7 @@ export function normalizeProduct(raw, categorySlug) {
 
   const brand =
     BRAND_KEYS.map((k) => formatValue(raw?.[k])).find(Boolean) || null;
-  const name = formatValue(raw?.name) || null;
+  const name = formatValue(raw?.name).normalize("NFKC") || null; // some sellers use styled letters
   const link = /^https?:\/\//i.test(raw?.product_link || "") ? raw.product_link : null;
 
   // Some catalogue entries have no name. Build a descriptive title from real
@@ -181,11 +182,12 @@ export function matchAgainst(product, answers) {
     .map((c) => {
       const matched = c.status === "matched";
       const partial = c.status === "partial";
+      const said = plainAnswer(product.category, c.key, c.answer).label;
       let note = null;
-      if (matched && c.value !== c.answer) note = `meets your “${c.answer}”`;
+      if (matched && c.value !== c.answer) note = `fits “${said}”`;
       // Budget partial credit: 0.6 = cheaper than the range, 0.4 = up to 10% over (see schema).
-      else if (partial) note = isBudget(product.category, c.key) ? (c.similarity >= 0.5 ? "under your budget" : "slightly over your budget") : `close to your “${c.answer}”`;
-      return { question: c.key, label: c.label, answer: c.answer, value: String(c.value), matched, partial, note, similarity: c.similarity };
+      else if (partial) note = isBudget(product.category, c.key) ? (c.similarity >= 0.5 ? "under your budget" : "slightly over your budget") : `close to “${said}”`;
+      return { question: c.key, label: c.label, answer: c.answer, said, value: String(c.value), matched, partial, note, similarity: c.similarity };
     });
   const total = checked.length;
   return {
@@ -205,7 +207,7 @@ function literalMatch(product, answers) {
     const attr = attributeFor(product, question);
     if (!attr) continue;
     const matched = normVal(attr.value) === normVal(answer);
-    checked.push({ question, label: prettifyKey(question), answer, value: attr.value, matched, partial: false, note: null, similarity: matched ? 1 : 0 });
+    checked.push({ question, label: prettifyKey(question), answer, said: answer, value: attr.value, matched, partial: false, note: null, similarity: matched ? 1 : 0 });
   }
   const matched = checked.filter((c) => c.matched).length;
   return { checked, matched, partial: 0, total: checked.length, fit: checked.length ? matched / checked.length : 0, score: 0 };

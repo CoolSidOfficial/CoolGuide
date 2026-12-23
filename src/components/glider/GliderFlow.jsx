@@ -19,12 +19,16 @@ import { getCategory, shortLabel } from "@/lib/categories";
 import { GUIDES } from "@/lib/guides";
 import { fetchRecommendations, matchAgainst } from "@/lib/recommender";
 import { questionsFor, sanitizeAnswers } from "@/lib/schema";
+import { impliedBy, impliedKeys, plainAnswer, toPlainQuestions } from "@/lib/plain";
 import { useCompare, useSavedAnswers } from "@/lib/profile";
 import { COMPARE_LIMIT, useHydrated } from "@/lib/storage";
 import ProductCard, { ProductCardSkeleton } from "@/components/product/ProductCard";
 import StatePanel from "@/components/ui/StatePanel";
 import { CategoryTile } from "@/components/ui/CategoryIcon";
-import GliderStepper from "./GliderStepper";
+import TopPick from "./TopPick";
+
+// Below this share of a person's answers we don't call a product "our pick".
+const GOOD_FIT = 0.6;
 
 export default function GliderFlow({ slug }) {
   const category = getCategory(slug);
@@ -34,13 +38,12 @@ export default function GliderFlow({ slug }) {
   const { all: savedAll, save: saveAnswers } = useSavedAnswers();
   const { replace: replaceCompare } = useCompare();
 
-  // Questions, options and wording come from the shared recommender schema.
-  const questions = useMemo(() => questionsFor(slug), [slug]);
+  // Allowed answers come from the shared recommender schema; lib/plain words them for people.
+  const questions = useMemo(() => toPlainQuestions(slug, questionsFor(slug)), [slug]);
   const byKey = useMemo(() => Object.fromEntries(questions.map((q) => [q.key, q])), [questions]);
-  const options = useMemo(() => Object.fromEntries(questions.map((q) => [q.key, q.options])), [questions]);
   const keys = useMemo(() => questions.map((q) => q.key), [questions]);
   const labelFor = (k) => byKey[k]?.label ?? k;
-  const questionFor = (k) => byKey[k]?.question ?? `${labelFor(k)}?`;
+  const implied = useMemo(() => new Set(keys.flatMap((k) => impliedKeys(slug, k))), [keys, slug]);
 
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -108,11 +111,18 @@ export default function GliderFlow({ slug }) {
     else setStep((s) => s + 1);
   };
 
+  // Removing an answer also removes anything worked out from it.
+  const withoutAnswer = (a, key) => {
+    const n = { ...a };
+    for (const k of [key, ...impliedKeys(slug, key)]) delete n[k];
+    return n;
+  };
+
   const choose = (value) => {
     if (advancing.current) return; // ignore double-clicks during the transition
     advancing.current = true;
     const key = keys[step];
-    setAnswers((a) => ({ ...a, [key]: value }));
+    setAnswers((a) => ({ ...withoutAnswer(a, key), [key]: value, ...impliedBy(slug, key, value) }));
     // brief delay so the selection is visible before advancing
     setTimeout(() => {
       advancing.current = false;
@@ -122,11 +132,7 @@ export default function GliderFlow({ slug }) {
 
   const skip = () => {
     const key = keys[step];
-    setAnswers((a) => {
-      const n = { ...a };
-      delete n[key];
-      return n;
-    });
+    setAnswers((a) => withoutAnswer(a, key));
     next();
   };
 
@@ -144,7 +150,7 @@ export default function GliderFlow({ slug }) {
     router.replace(`/category/${encodeURIComponent(slug)}`, { scroll: false });
   };
 
-  const answeredCount = Object.keys(answers).length;
+  const answeredCount = keys.filter((k) => answers[k]).length;
 
   // "Closest match" only when one product strictly leads on the recommender's score.
   const closestUid = useMemo(() => {
@@ -155,12 +161,27 @@ export default function GliderFlow({ slug }) {
     return top > 0 && leaders.length === 1 ? leaders[0].uid : null;
   }, [results, answers, answeredCount]);
 
-  // Honest notice when no returned product matches any comparable answer.
-  const noneMatch = useMemo(() => {
-    if (!results.length || !answeredCount) return false;
-    const ms = results.map((p) => matchAgainst(p, answers));
-    return ms.some((m) => m.total > 0) && ms.every((m) => m.matched === 0 && m.partial === 0);
-  }, [results, answers, answeredCount]);
+  // A clear leader is only "our pick" if it fits well overall and suits the main
+  // thing the person asked for (the first question they answered).
+  const pick = useMemo(() => {
+    const product = results.find((p) => p.uid === closestUid);
+    if (!product) return null;
+    const match = matchAgainst(product, answers);
+    const main = match.checked.find((c) => c.question === keys.find((k) => answers[k]));
+    return match.score >= GOOD_FIT && (!main || main.matched || main.partial) ? { product, match } : null;
+  }, [results, closestUid, answers, keys]);
+
+  // Say so when even the best result is a weak fit.
+  const weak = useMemo(() => {
+    if (!results.length || !answeredCount || pick) return false;
+    const mainKey = keys.find((k) => answers[k]);
+    return results.every((p) => {
+      const m = matchAgainst(p, answers);
+      const main = m.checked.find((c) => c.question === mainKey);
+      return m.total > 0 && (m.score < GOOD_FIT || (main && !main.matched && !main.partial));
+    });
+  }, [results, answers, answeredCount, pick, keys]);
+  const others = pick ? results.filter((p) => p !== pick.product) : results;
 
   const guide = GUIDES.find((g) => g.category?.slug === slug);
 
@@ -178,23 +199,20 @@ export default function GliderFlow({ slug }) {
   if (phase === "results") {
     return (
       <div>
-        <GliderStepper current={3} />
-
-        <header className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h1 ref={headingRef} tabIndex={-1} className="h-section focus:outline-none">
-              {status === "done" && results.length
-                ? `${results.length} ${results.length === 1 ? "recommendation" : "recommendations"} for your ${category.singular}`
-                : `Recommendations for your ${category.singular}`}
+              {status !== "done" ? `Finding your ${category.singular}` : pick ? "We found one that fits" : weak ? "Nothing fits you perfectly yet" : results.length ? "These could suit you" : `Finding your ${category.singular}`}
             </h1>
             <p className="lead mt-3">
-              Products from the CoolGuide catalogue, ranked by how well they fit your answers. Open
-              “Matches” on any card to see how it compares with each one.
+              {weak
+                ? `Our list of ${category.plural} is still growing. These are the closest we have, so check what doesn't match.`
+                : "Based only on what you told us. No brand paid to be here."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => editQuestion(keys[0])} className="btn btn-secondary">
-              <SlidersHorizontal className="h-4 w-4" aria-hidden /> Refine answers
+              <SlidersHorizontal className="h-4 w-4" aria-hidden /> Change answers
             </button>
             <button
               type="button"
@@ -213,7 +231,7 @@ export default function GliderFlow({ slug }) {
 
         {/* Answer summary */}
         <div className="mt-6 flex flex-wrap items-center gap-2" aria-label="Your answers">
-          <span className="mr-1 text-xs font-medium uppercase tracking-[0.12em] text-subtle">Your answers</span>
+          <span className="mr-1 text-sm text-subtle">You told us</span>
           {answeredCount ? (
             keys
               .filter((k) => answers[k])
@@ -225,11 +243,11 @@ export default function GliderFlow({ slug }) {
                   className="chip chip-accent hover:bg-accent/15"
                   title={`Change ${labelFor(k)}`}
                 >
-                  <span className="text-accent/70">{labelFor(k)}:</span> {answers[k]}
+                  <span className="sr-only">{labelFor(k)}: </span>{plainAnswer(slug, k, answers[k]).label}
                 </button>
               ))
           ) : (
-            <span className="text-sm text-muted">None — showing general recommendations.</span>
+            <span className="text-sm text-muted">Nothing yet, so these are general suggestions.</span>
           )}
         </div>
 
@@ -273,28 +291,23 @@ export default function GliderFlow({ slug }) {
 
           {status === "done" && results.length > 0 && (
             <>
-              {noneMatch && (
-                <div role="note" className="mb-6 flex items-start gap-3 rounded-xl border border-warn/30 bg-warn/10 p-4 text-sm text-fg">
+              {weak && (
+                <div role="note" className="mb-6 flex items-start gap-3 rounded-2xl border border-warn/30 bg-warn/10 p-4 text-sm text-fg">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden />
                   <p>
-                    None of these products match your answers exactly — our catalogue may not have a{" "}
-                    {category.singular} for this combination yet. These are the closest products the recommender
-                    returned. Try{" "}
+                    We&apos;d rather say so than push the wrong {category.singular}. You can{" "}
                     <button type="button" onClick={() => editQuestion(keys[0])} className="font-medium text-accent underline underline-offset-4">
-                      changing or skipping an answer
-                    </button>
-                    .
+                      change or skip an answer
+                    </button>{" "}
+                    to see more.
                   </p>
                 </div>
               )}
+              {pick && <TopPick product={pick.product} match={pick.match} implied={implied} category={category} />}
+              {pick && others.length > 0 && <h2 className="mb-5 mt-12 font-display text-2xl font-semibold tracking-tight">Also worth a look</h2>}
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {results.map((p) => (
-                  <ProductCard
-                    key={p.uid}
-                    product={p}
-                    answers={answers}
-                    label={p.uid === closestUid ? "Closest match" : undefined}
-                  />
+                {others.map((p) => (
+                  <ProductCard key={p.uid} product={p} answers={answers} label={p.uid === closestUid ? "Closest match" : undefined} />
                 ))}
               </div>
 
@@ -341,21 +354,18 @@ export default function GliderFlow({ slug }) {
 
   // ── Questions ─────────────────────────────────────────────────────────────
   const key = keys[step];
-  const values = options[key] ?? [];
+  const { question, why, choices } = byKey[key];
   const pct = Math.round((step / keys.length) * 100);
-  const phaseIdx = step < Math.ceil(keys.length / 2) ? 1 : 2;
 
   return (
     <div>
-      <GliderStepper current={phaseIdx} />
-
-      <div className="mx-auto mt-10 max-w-3xl">
+      <div className="mx-auto max-w-3xl">
         <div className="flex items-center gap-3">
           <CategoryTile icon={category.icon} size="sm" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between text-xs text-muted">
               <span>
-                Finding your {category.singular} · Question {step + 1} of {keys.length}
+                Question {step + 1} of {keys.length}
               </span>
               <span className="tabular-nums">{pct}%</span>
             </div>
@@ -375,13 +385,13 @@ export default function GliderFlow({ slug }) {
         <fieldset key={key} className="mt-10 animate-fade-up">
           <legend className="w-full">
             <h1 ref={headingRef} tabIndex={-1} className="h-section focus:outline-none">
-              {questionFor(key)}
+              {question}
             </h1>
           </legend>
-          <p className="mt-2 text-sm text-muted">Pick one, or skip if it doesn&apos;t matter to you.</p>
+          <p className="mt-2 text-sm text-muted">{why && <>{why} </>}Skip it if you&apos;re not sure.</p>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            {values.map((value) => {
+            {choices.map(({ value, label, note }) => {
               const selected = answers[key] === value;
               return (
                 <button
@@ -389,13 +399,16 @@ export default function GliderFlow({ slug }) {
                   type="button"
                   onClick={() => choose(value)}
                   aria-pressed={selected}
-                  className={`flex min-h-[3.5rem] items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-[0.95rem] transition-colors ${
+                  className={`flex min-h-[4.5rem] items-center justify-between gap-3 rounded-2xl border px-5 py-4 text-left text-base transition-colors ${
                     selected
                       ? "border-accent/60 bg-accent/10 text-fg"
                       : "border-line/[0.1] bg-surface text-fg/90 hover:border-line/[0.2] hover:bg-elevated"
                   }`}
                 >
-                  <span>{value}</span>
+                  <span>
+                    <span className="block font-medium">{label}</span>
+                    {note && <span className="mt-0.5 block text-sm text-muted">{note}</span>}
+                  </span>
                   <span
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                       selected ? "border-accent bg-accent text-accent-ink" : "border-line/[0.2]"

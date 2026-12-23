@@ -1,3 +1,4 @@
+import OwnProducts from "@/components/compare/OwnProducts";
 import CompareView from "@/components/compare/CompareView";
 
 export const metadata = {
@@ -11,6 +12,9 @@ export default function ComparePage() {
   return (
     <div className="container-page py-10 pb-28 sm:py-14">
       <CompareView />
+      <div className="mt-16">
+        <OwnProducts />
+      </div>
     </div>
   );
 }

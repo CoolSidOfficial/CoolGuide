@@ -8,6 +8,7 @@ import { useCompare, useSavedAnswers, useSavedComparisons, useShortlist } from "
 import { clearProfile, useHydrated } from "@/lib/storage";
 import { getCategory, gliderHref, shortLabel } from "@/lib/categories";
 import { prettifyKey } from "@/lib/recommender";
+import { plainAnswer } from "@/lib/plain";
 import { CategoryTile } from "@/components/ui/CategoryIcon";
 import ProductCard from "@/components/product/ProductCard";
 import StatePanel from "@/components/ui/StatePanel";
@@ -112,7 +113,7 @@ export default function ProfileView() {
             icon={SlidersHorizontal}
             title="Saved preferences"
             count={answerEntries.length}
-            description="The answers you chose to save, per category. These are exactly what you selected — CoolGuide doesn't infer anything else."
+            description="The answers you chose to save, per category. For laptops, we also work out how powerful it should be from how you'll use it."
           />
           {answerEntries.length ? (
             <ul className="grid gap-4 lg:grid-cols-2">
@@ -129,8 +130,8 @@ export default function ProfileView() {
                     {Object.entries(e.answers).map(([k, v]) => (
                       <div key={k} className="min-w-0">
                         <dt className="text-xs text-subtle">{prettifyKey(k)}</dt>
-                        <dd className="truncate text-fg/90" title={v}>
-                          {v}
+                        <dd className="text-fg/90">
+                          {plainAnswer(e.slug, k, v).label}
                         </dd>
                       </div>
                     ))}

@@ -27,6 +27,7 @@ module.exports = {
         danger: "rgb(var(--cg-danger) / <alpha-value>)",
       },
       fontFamily: {
+        display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       maxWidth: {
@@ -34,7 +35,7 @@ module.exports = {
         prose: "44rem",
       },
       borderRadius: {
-        card: "1rem",
+        card: "1.5rem",
       },
       boxShadow: {
         card: "0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6)",

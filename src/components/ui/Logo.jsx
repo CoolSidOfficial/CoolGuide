@@ -22,11 +22,12 @@ export default function Logo({ className = "" }) {
     <Link
       href="/"
       className={`group inline-flex items-center gap-2.5 rounded-lg ${className}`}
-      aria-label="CoolGuide home"
+      aria-label="CoolGuide Electronics home"
     >
       <LogoMark />
-      <span className="text-[1.05rem] font-semibold tracking-tight text-fg">
+      <span className="text-[1.05rem] font-semibold leading-tight tracking-tight text-fg">
         Cool<span className="text-accent">Guide</span>
+        <span className="block text-[0.68rem] font-medium leading-none tracking-normal text-muted">Electronics</span>
       </span>
     </Link>
   );

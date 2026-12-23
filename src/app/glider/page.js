@@ -3,7 +3,6 @@ import { ArrowRight } from "lucide-react";
 import { CATEGORIES, gliderHref } from "@/lib/categories";
 import { CategoryTile } from "@/components/ui/CategoryIcon";
 import SiteSearch from "@/components/search/SiteSearch";
-import GliderStepper from "@/components/glider/GliderStepper";
 import SavedAnswersShortcut from "@/components/glider/SavedAnswersShortcut";
 
 export const metadata = {
@@ -17,17 +16,11 @@ export default function GliderPage() {
   return (
     <div className="container-page py-12 sm:py-16">
       <header className="max-w-2xl">
-        <p className="eyebrow">Discover · Glider</p>
         <h1 className="h-display mt-4 text-[clamp(2rem,4.2vw,3rem)]">What are you shopping for?</h1>
         <p className="lead mt-4">
-          Pick a category and answer a few quick questions — skip any you don&apos;t care about. You&apos;ll get
-          products from our catalogue with a clear breakdown of how each one matches your answers.
+          Pick one and answer a few simple questions about you. No technical knowledge needed.
         </p>
       </header>
-
-      <div className="mt-8">
-        <GliderStepper current={0} />
-      </div>
 
       <SavedAnswersShortcut />
 

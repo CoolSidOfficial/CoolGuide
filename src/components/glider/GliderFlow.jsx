@@ -19,7 +19,7 @@ import { getCategory, shortLabel } from "@/lib/categories";
 import { GUIDES } from "@/lib/guides";
 import { fetchRecommendations, matchAgainst } from "@/lib/recommender";
 import { questionsFor, sanitizeAnswers } from "@/lib/schema";
-import { impliedBy, impliedKeys, plainAnswer, toPlainQuestions } from "@/lib/plain";
+import { askedOnly, impliedBy, impliedKeys, plainAnswer, toPlainQuestions } from "@/lib/plain";
 import { logActivity } from "@/lib/activity";
 import { useCompare, useSavedAnswers } from "@/lib/profile";
 import { COMPARE_LIMIT, useHydrated } from "@/lib/storage";
@@ -43,7 +43,6 @@ export default function GliderFlow({ slug }) {
   const questions = useMemo(() => toPlainQuestions(slug, questionsFor(slug)), [slug]);
   const byKey = useMemo(() => Object.fromEntries(questions.map((q) => [q.key, q])), [questions]);
   const keys = useMemo(() => questions.map((q) => q.key), [questions]);
-  const labelFor = (k) => byKey[k]?.label ?? k;
   const implied = useMemo(() => new Set(keys.flatMap((k) => impliedKeys(slug, k))), [keys, slug]);
 
   const [step, setStep] = useState(0);
@@ -69,7 +68,7 @@ export default function GliderFlow({ slug }) {
     setPrefilled(true);
     if (searchParams.get("use") === "saved" && saved?.answers) {
       // Answers saved before an option was renamed are dropped rather than sent.
-      setAnswers(sanitizeAnswers(slug, saved.answers));
+      setAnswers(askedOnly(slug, sanitizeAnswers(slug, saved.answers)));
       if (searchParams.get("edit") === "1") setStep(0);
       else setPhase("results");
     }
@@ -260,9 +259,9 @@ export default function GliderFlow({ slug }) {
                   type="button"
                   onClick={() => editQuestion(k)}
                   className="chip chip-accent hover:bg-accent/15"
-                  title={`Change ${labelFor(k)}`}
+                  title={`Change your answer: ${byKey[k].question}`}
                 >
-                  <span className="sr-only">{labelFor(k)}: </span>{plainAnswer(slug, k, answers[k]).label}
+                  <span className="sr-only">{byKey[k].question} </span>{plainAnswer(slug, k, answers[k]).label}
                 </button>
               ))
           ) : (

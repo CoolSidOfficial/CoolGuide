@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { CheckCircle2, Loader2, Mail, Send } from "lucide-react";
-import { API_BASE, SITE } from "@/lib/site";
+import { logActivity } from "@/lib/activity";
+import { SITE } from "@/lib/site";
 
-const EMPTY = { name: "", email: "", message: "" };
+const EMPTY = { name: "", email: "", message: "", website: "" };
 
 export default function ContactForm() {
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [problem, setProblem] = useState(""); // something the visitor can fix
 
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -19,16 +21,26 @@ export default function ContactForm() {
   const onSubmit = async (e) => {
     e.preventDefault();
     setStatus("sending");
+    setProblem("");
+    const started = performance.now();
+    // Log only whether it worked, never what the person typed.
+    const log = (outcome, message) => logActivity("contact", { outcome, message, ms: performance.now() - started });
     try {
-      const res = await fetch(`${API_BASE}/contact`, {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setProblem(data?.error || "");
+        throw new Error(`${data?.error || "Could not deliver the message"} (HTTP ${res.status})`);
+      }
+      log("sent");
       setStatus("sent");
       setForm(EMPTY);
-    } catch {
+    } catch (err) {
+      log("failed", err?.message);
       // Keep what the user typed so nothing is lost.
       setStatus("error");
     }
@@ -54,7 +66,7 @@ export default function ContactForm() {
           <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-fg">
             Name
           </label>
-          <input id="name" name="name" autoComplete="name" required value={form.name} onChange={onChange} className="input" />
+          <input id="name" name="name" autoComplete="name" required maxLength={180} value={form.name} onChange={onChange} className="input" />
         </div>
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-fg">
@@ -66,6 +78,7 @@ export default function ContactForm() {
             type="email"
             autoComplete="email"
             required
+            maxLength={254}
             value={form.email}
             onChange={onChange}
             className="input"
@@ -81,6 +94,7 @@ export default function ContactForm() {
           name="message"
           rows={6}
           required
+          maxLength={10000}
           value={form.message}
           onChange={onChange}
           className="input resize-y"
@@ -88,11 +102,17 @@ export default function ContactForm() {
         />
       </div>
 
+      {/* Hidden from people; bots that fill it in are ignored. */}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="website">Leave this empty</label>
+        <input id="website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={onChange} />
+      </div>
+
       {status === "error" && (
         <div role="alert" className="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-fg">
-          We couldn&apos;t send your message through the form right now. Your text is still here —{" "}
+          {problem || "We couldn't send your message right now."} Your text is still here. You can also{" "}
           <a href={mailto} className="font-medium text-accent underline underline-offset-4">
-            send it by email instead
+            send it by email
           </a>
           .
         </div>

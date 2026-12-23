@@ -39,6 +39,7 @@ export default function PrivacyPage() {
           <li>Questions answered or skipped, and the products we showed you.</li>
           <li>Products you save or compare, and shop links you follow.</li>
           <li>Your browser, device type, screen size, language, time zone, and approximate city and country.</li>
+          <li>Whether a contact message was sent or failed, but not what you typed.</li>
           <li>Errors that happen while you use the site.</li>
         </ul>
         <p>

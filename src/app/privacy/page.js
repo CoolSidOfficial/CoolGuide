@@ -19,10 +19,10 @@ export default function PrivacyPage() {
       </header>
 
       <div className="prose-guide mt-10">
-        <h2>Your buying profile stays on your device</h2>
+        <h2>Your profile stays on your device</h2>
         <p>
-          Saved preferences, your shortlist, saved comparisons and the products in your comparison tray are
-          stored in your browser&apos;s local storage. That list itself is not sent to CoolGuide&apos;s servers, though the activity log below notes when you save or compare a product. You can view
+          Your name, photo, username, city, what you tell us about yourself, the things you own, saved preferences, your shortlist, saved comparisons and the products in your comparison tray are
+          stored in your browser&apos;s local storage. These are not sent to CoolGuide&apos;s servers, with two exceptions. Your username is sent to our community forum to check that it&apos;s free and to load that member&apos;s public posts and comments. The activity log below also notes when you save or compare a product. You can view
           and delete them on <Link href="/profile">My Profile</Link>, or by clearing your browser data.
         </p>
 
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
         <p>
           The log does not include your name, email or IP address, and sets no cookies. A random number links what
           happens in one visit; your browser keeps it only until you close the tab. Log entries are deleted after 90
-          days. If your browser sends a “Do Not Track” or Global Privacy Control signal, we don&apos;t log your visit.
+          days. If your browser sends a “Do Not Track” or Global Privacy Control signal, we don&apos;t log your visit. You can also turn the log off in <Link href="/profile#settings">your profile settings</Link>.
         </p>
 
         <h2>Contact form</h2>

@@ -2,15 +2,22 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-// Device-local persistence for the buying profile. Nothing here is sent to a
-// server: there is no profile API yet (see README → "Backend requirements").
+// Device-local persistence for the profile. There is no profile API yet (see
+// README → "Backend requirements"). Only the username leaves the browser, to
+// check it is free and to load that member's public forum posts.
 
 export const KEYS = {
   shortlist: "cg:shortlist",       // Product[]
   compare: "cg:compare",           // Product[] (max COMPARE_LIMIT, one category)
   comparisons: "cg:comparisons",   // { id, category, products, savedAt }[]
   answers: "cg:answers",           // { [categorySlug]: { answers, updatedAt } }
+  account: "cg:account",           // { name, username, status: "free" | "member" | "unchecked", photo, bio, city, color, interests }
+  about: "cg:about",               // { [questionKey]: value }, see about.js
+  owned: "cg:owned",               // { id, name, category, bought, months }[], see owned.js
 };
+
+// { noLog, bigText }. Not in KEYS: deleting the profile must not turn logging back on.
+export const SETTINGS_KEY = "cg:settings";
 
 export const COMPARE_LIMIT = 3;
 

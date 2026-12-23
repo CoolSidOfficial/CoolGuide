@@ -9,7 +9,7 @@
     "lint": "eslint src --ext .js,.jsx",
     "sync-schema": "node scripts/sync-schema.mjs",
     "sync-value": "node scripts/sync-value.mjs",
-    "test": "node --test src/lib/plain.test.mjs src/lib/value/rank.test.mjs",
+    "test": "node --test src/lib/plain.test.mjs src/lib/owned.test.mjs src/lib/value/rank.test.mjs",
     "check-schema": "node scripts/sync-schema.mjs --check"
   },
   "dependencies": {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { COMPARE_LIMIT, EMPTY_LIST, EMPTY_OBJ, KEYS, readStore, useStore, writeStore } from "./storage";
+import { COMPARE_LIMIT, EMPTY_LIST, EMPTY_OBJ, KEYS, SETTINGS_KEY, readStore, useStore, writeStore } from "./storage";
 import { getCategory } from "./categories";
 import { logActivity } from "./activity";
 import { toast } from "@/components/ui/Toaster";
@@ -122,4 +122,40 @@ export function useSavedAnswers() {
     [setAll]
   );
   return { all, save, remove };
+}
+
+/** Who is using the profile. Replace with the signed-in user once login is added. */
+export function useAccount() {
+  const [account, setAccount] = useStore(KEYS.account, EMPTY_OBJ);
+  return { account, setAccount };
+}
+
+/** "About you" answers. Choosing the same answer again clears it. */
+export function useAbout() {
+  const [about, setAbout] = useStore(KEYS.about, EMPTY_OBJ);
+  const choose = useCallback(
+    (key, value) =>
+      setAbout((cur) => {
+        const next = { ...cur };
+        if (next[key] === value) delete next[key];
+        else next[key] = value;
+        return next;
+      }),
+    [setAbout]
+  );
+  return { about, choose };
+}
+
+/** Things the person already owns, newest first. */
+export function useOwned() {
+  const [list, setList] = useStore(KEYS.owned, EMPTY_LIST);
+  const add = useCallback((item) => setList((cur) => [{ ...item, id: crypto.randomUUID() }, ...cur]), [setList]);
+  const remove = useCallback((id) => setList((cur) => cur.filter((i) => i.id !== id)), [setList]);
+  return { list, add, remove };
+}
+
+export function useSettings() {
+  const [settings, setSettings] = useStore(SETTINGS_KEY, EMPTY_OBJ);
+  const set = useCallback((key, value) => setSettings((cur) => ({ ...cur, [key]: value })), [setSettings]);
+  return { settings, set };
 }

@@ -9,7 +9,7 @@ const COLUMNS = [
       { label: "Discover", href: "/glider" },
       { label: "Compare", href: "/compare" },
       { label: "Best value", href: "/best-value" },
-      { label: "Buying Profile", href: "/profile" },
+      { label: "My Profile", href: "/profile" },
     ],
   },
   {

@@ -18,6 +18,9 @@ export const EXTERNAL = {
   login: "https://forums.cool-guide.com/authenticate/login",
 };
 
+// Forum backend (repo forums-backend): public posts, comments and username checks.
+export const FORUM_API = (process.env.NEXT_PUBLIC_FORUM_API || "https://forums.20.219.12.237.nip.io").replace(/\/$/, "");
+
 export const API_BASE = "https://recommender.20.219.12.237.nip.io";
 
 export const NAV_LINKS = [

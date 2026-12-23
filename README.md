@@ -98,6 +98,7 @@ The frontend is honest about what the backend supports today. These would unlock
 - **Option values**: some Glider answers don't match catalogue values (e.g. `30k-50k INR` vs `Below 50k INR`, `Basic (Web, Docs, Videos)` vs `Basic (Light Usage)`), so matches look weaker than they are. Align `filterOptions.js` with the catalogue.
 - **Catalogue gaps**: TV, printer and drone records lack `name`/`id`/`product_link`; the air-conditioner records use air-purifier fields. Images and prices aren't provided — the UI omits them rather than inventing them.
 - **Product search**: there is no search endpoint, so Compare can only add products from results/shortlist. A `GET /products?q=` would enable catalogue-wide search.
+- **Profile page without login**: `/profile` needs `GET /api/users/:username/{available,posts,comments}` from `forums-backend` (set `NEXT_PUBLIC_FORUM_API` to use another server). The username is only kept in the browser and is **not reserved**; sign-in has to create it. Replace `useAccount()` with the signed-in user when login is added. Rewards need a referral backend.
 - **Synced buying profile**: the profile lives in `localStorage`. Syncing across devices needs auth shared with the forum service plus profile endpoints (get/put/delete preferences, shortlist, comparisons). Recommendation ranking using profile weights would also need backend support.
 
 ---

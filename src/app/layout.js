@@ -4,6 +4,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CompareTray, { CompareTraySpacer } from "@/components/product/CompareTray";
 import ActivityTracker from "@/components/ActivityTracker";
+import ApplySettings from "@/components/ApplySettings";
 import Toaster from "@/components/ui/Toaster";
 import { SITE } from "@/lib/site";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }) {
         <CompareTray />
         <Toaster />
         <ActivityTracker />
+        <ApplySettings />
       </body>
     </html>
   );

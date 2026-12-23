@@ -1,3 +1,5 @@
+import { EMPTY_OBJ, SETTINGS_KEY, readStore } from "./storage";
+
 // A random id for this tab's visit. It goes when the tab closes and isn't linked to a person.
 function visitId() {
   let id = sessionStorage.getItem("cg-visit");
@@ -12,6 +14,7 @@ function visitId() {
 export function logActivity(type, data = {}) {
   try {
     if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+    if (readStore(SETTINGS_KEY, EMPTY_OBJ).noLog) return; // turned off in profile settings
     navigator.sendBeacon(
       "/api/log",
       JSON.stringify({

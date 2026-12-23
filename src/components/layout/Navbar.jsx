@@ -6,10 +6,18 @@ import { usePathname } from "next/navigation";
 import { Menu, X, UserRound, ArrowUpRight, LogIn } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import { NAV_LINKS, EXTERNAL } from "@/lib/site";
-import { useCompare } from "@/lib/profile";
+import { useAccount, useCompare } from "@/lib/profile";
 
 function isActive(pathname, link) {
   return link.match?.some((m) => pathname === m || pathname.startsWith(`${m}/`));
+}
+
+/** The person's photo once they've added one. */
+function ProfileIcon() {
+  const { account } = useAccount();
+  if (!account.photo) return <UserRound className="h-4 w-4" aria-hidden />;
+  // eslint-disable-next-line @next/next/no-img-element -- a small data: URL from this browser
+  return <img src={account.photo} alt="" className="h-5 w-5 rounded-full object-cover" />;
 }
 
 function CountBadge({ count, label }) {
@@ -98,7 +106,7 @@ export default function Navbar() {
             className={`btn btn-ghost btn-sm ${pathname === "/profile" ? "text-fg" : ""}`}
             aria-current={pathname === "/profile" ? "page" : undefined}
           >
-            <UserRound className="h-4 w-4" aria-hidden />
+            <ProfileIcon />
             My Profile
           </Link>
           <a href={EXTERNAL.login} className="btn btn-secondary btn-sm" rel="noopener noreferrer">
@@ -157,7 +165,7 @@ export default function Navbar() {
                   pathname === "/profile" ? "bg-line/[0.05] text-fg" : "text-muted"
                 }`}
               >
-                <UserRound className="h-4 w-4" aria-hidden /> My Profile
+                <ProfileIcon /> My Profile
               </Link>
             </li>
             <li className="mt-2 border-t border-line/[0.06] pt-4">

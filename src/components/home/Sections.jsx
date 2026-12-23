@@ -160,6 +160,8 @@ export function Featured() {
                 </ul>
                 <a
                   href={p.href}
+                  data-product={p.name}
+                  data-category={p.category}
                   target="_blank"
                   rel="noopener noreferrer sponsored"
                   className="btn btn-secondary mt-5 w-fit sm:mt-auto"

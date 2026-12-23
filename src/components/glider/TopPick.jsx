@@ -38,7 +38,7 @@ export default function TopPick({ product, match, implied, category }) {
         </p>
         <div className="mt-8 flex flex-wrap gap-2 lg:mt-auto lg:pt-10">
           {product.link ? (
-            <a href={product.link} target="_blank" rel="noopener noreferrer sponsored" className="btn btn-primary btn-lg">
+            <a href={product.link} data-product={product.shortTitle || product.title} data-category={product.category} target="_blank" rel="noopener noreferrer sponsored" className="btn btn-primary btn-lg">
               See it in the shop <ArrowUpRight className="h-4 w-4" aria-hidden />
               <span className="sr-only">(opens in a new tab)</span>
             </a>

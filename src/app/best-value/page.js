@@ -33,7 +33,7 @@ function Row({ entry, slug, fullName }) {
       </div>
       <div className="col-start-2 flex items-center gap-5 sm:col-start-3">
         <p className="whitespace-nowrap"><span className="font-display text-2xl font-semibold tabular-nums">{entry.score.toFixed(1)}</span><span className="text-sm text-subtle"> / 10</span></p>
-        {p.link && <a href={p.link} target="_blank" rel="noopener noreferrer sponsored" className="btn btn-secondary btn-sm">Shop <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /><span className="sr-only">for {p.shortTitle} (opens in a new tab)</span></a>}
+        {p.link && <a href={p.link} data-product={p.shortTitle} data-category={slug} target="_blank" rel="noopener noreferrer sponsored" className="btn btn-secondary btn-sm">Shop <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /><span className="sr-only">for {p.shortTitle} (opens in a new tab)</span></a>}
       </div>
     </li>
   );

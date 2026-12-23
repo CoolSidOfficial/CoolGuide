@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { COMPARE_LIMIT, EMPTY_LIST, EMPTY_OBJ, KEYS, readStore, useStore, writeStore } from "./storage";
 import { getCategory } from "./categories";
+import { logActivity } from "./activity";
 import { toast } from "@/components/ui/Toaster";
 
 // Only the fields needed to render a product again are stored.
@@ -22,6 +23,7 @@ export function useShortlist() {
           ? cur.filter((p) => p.uid !== product.uid)
           : [{ ...snapshot(product), savedAt: Date.now() }, ...cur]
       );
+      logActivity("save", { product: product.shortTitle || product.title, category: product.category, outcome: exists ? "removed" : "added" });
       toast(exists ? "Removed from your shortlist" : "Saved to your shortlist", {
         href: exists ? undefined : "/profile#shortlist",
         actionLabel: exists ? undefined : "View",
@@ -43,13 +45,16 @@ export function useCompare() {
   const toggle = useCallback(
     (product) => {
       const cur = readStore(KEYS.compare, EMPTY_LIST);
+      const log = (outcome) => logActivity("compare", { product: product.shortTitle || product.title, category: product.category, outcome });
       if (cur.some((p) => p.uid === product.uid)) {
         writeStore(KEYS.compare, cur.filter((p) => p.uid !== product.uid));
+        log("removed");
         return;
       }
       // Comparisons only make sense within one category.
       if (cur.length && cur[0].category !== product.category) {
         writeStore(KEYS.compare, [snapshot(product)]);
+        log("added");
         toast(
           `Started a new comparison for ${getCategory(product.category)?.plural ?? "this category"}. Products from different categories can't be compared side by side.`
         );
@@ -62,6 +67,7 @@ export function useCompare() {
         return;
       }
       writeStore(KEYS.compare, [...cur, snapshot(product)]);
+      log("added");
     },
     []
   );

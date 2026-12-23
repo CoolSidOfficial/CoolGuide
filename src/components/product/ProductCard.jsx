@@ -138,6 +138,8 @@ export default function ProductCard({ product, answers, label, maxSpecs = 4, cla
         {product.link ? (
           <a
             href={product.link}
+            data-product={product.shortTitle || product.title}
+            data-category={product.category}
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="btn btn-primary flex-1"

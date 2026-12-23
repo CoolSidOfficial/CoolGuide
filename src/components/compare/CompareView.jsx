@@ -355,7 +355,7 @@ export default function CompareView() {
                     </p>
                   </div>
                   {p.link ? (
-                    <a href={p.link} target="_blank" rel="noopener noreferrer sponsored" className="btn btn-primary btn-sm mt-auto w-fit">
+                    <a href={p.link} data-product={p.shortTitle || p.title} data-category={p.category} target="_blank" rel="noopener noreferrer sponsored" className="btn btn-primary btn-sm mt-auto w-fit">
                       View product <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                       <span className="sr-only">(opens in a new tab)</span>
                     </a>

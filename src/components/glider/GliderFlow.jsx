@@ -20,6 +20,7 @@ import { GUIDES } from "@/lib/guides";
 import { fetchRecommendations, matchAgainst } from "@/lib/recommender";
 import { questionsFor, sanitizeAnswers } from "@/lib/schema";
 import { impliedBy, impliedKeys, plainAnswer, toPlainQuestions } from "@/lib/plain";
+import { logActivity } from "@/lib/activity";
 import { useCompare, useSavedAnswers } from "@/lib/profile";
 import { COMPARE_LIMIT, useHydrated } from "@/lib/storage";
 import ProductCard, { ProductCardSkeleton } from "@/components/product/ProductCard";
@@ -55,6 +56,7 @@ export default function GliderFlow({ slug }) {
   const [prefilled, setPrefilled] = useState(false);
   const headingRef = useRef(null);
   const abortRef = useRef(null);
+  const took = useRef(0); // how long the recommender took, for the activity log
   const advancing = useRef(false);
 
   const saved = savedAll[slug];
@@ -79,13 +81,16 @@ export default function GliderFlow({ slug }) {
     abortRef.current = ctrl;
     setStatus("loading");
     setError("");
+    const started = performance.now();
     try {
       const { products, meta: info } = await fetchRecommendations(slug, answers, { signal: ctrl.signal });
+      took.current = performance.now() - started;
       setResults(products);
       setMeta(info);
       setStatus("done");
     } catch (err) {
       if (err?.name === "AbortError") return;
+      took.current = performance.now() - started;
       setError(err?.message || "Something went wrong.");
       setStatus("error");
     }
@@ -122,6 +127,7 @@ export default function GliderFlow({ slug }) {
     if (advancing.current) return; // ignore double-clicks during the transition
     advancing.current = true;
     const key = keys[step];
+    logActivity("answer", { category: slug, question: byKey[key].question, answer: plainAnswer(slug, key, value).label, step: step + 1, outcome: "answered" });
     setAnswers((a) => ({ ...withoutAnswer(a, key), [key]: value, ...impliedBy(slug, key, value) }));
     // brief delay so the selection is visible before advancing
     setTimeout(() => {
@@ -132,6 +138,7 @@ export default function GliderFlow({ slug }) {
 
   const skip = () => {
     const key = keys[step];
+    logActivity("answer", { category: slug, question: byKey[key].question, step: step + 1, outcome: "skipped" });
     setAnswers((a) => withoutAnswer(a, key));
     next();
   };
@@ -181,6 +188,18 @@ export default function GliderFlow({ slug }) {
       return m.total > 0 && (m.score < GOOD_FIT || (main && !main.matched && !main.partial));
     });
   }, [results, answers, answeredCount, pick, keys]);
+  // Log each finished search once, so the team can see what we can't answer yet.
+  const logged = useRef(null);
+  useEffect(() => {
+    if (status !== "done" && status !== "error") {
+      logged.current = null;
+      return;
+    }
+    if (logged.current) return;
+    logged.current = true;
+    const outcome = status === "error" ? "error" : !results.length ? "empty" : pick ? "pick" : weak ? "weak" : "options";
+    logActivity("search", { category: slug, outcome, product: pick?.product.shortTitle, answers, results: results.map((p) => p.shortTitle), ms: took.current, message: error || undefined });
+  }, [status, results, pick, weak, slug, answers, error]);
   const others = pick ? results.filter((p) => p !== pick.product) : results;
 
   const guide = GUIDES.find((g) => g.category?.slug === slug);

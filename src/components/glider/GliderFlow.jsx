@@ -22,7 +22,10 @@ import { questionsFor, sanitizeAnswers } from "@/lib/schema";
 import { askedOnly, impliedBy, impliedKeys, plainAnswer, toPlainQuestions } from "@/lib/plain";
 import { logActivity } from "@/lib/activity";
 import { useCompare, useSavedAnswers } from "@/lib/profile";
-import { COMPARE_LIMIT, useHydrated } from "@/lib/storage";
+import { useSession } from "@/lib/auth";
+import { FREE_FINDS, needsLogin, recordFind } from "@/lib/finds";
+import { COMPARE_LIMIT, EMPTY_OBJ, FINDS_KEY, useHydrated, useStore } from "@/lib/storage";
+import AuthForm from "@/components/auth/AuthForm";
 import ProductCard, { ProductCardSkeleton } from "@/components/product/ProductCard";
 import StatePanel from "@/components/ui/StatePanel";
 import { CategoryTile } from "@/components/ui/CategoryIcon";
@@ -38,6 +41,9 @@ export default function GliderFlow({ slug }) {
   const hydrated = useHydrated();
   const { all: savedAll, save: saveAnswers } = useSavedAnswers();
   const { replace: replaceCompare } = useCompare();
+  const session = useSession();
+  const [finds, setFinds] = useStore(FINDS_KEY, EMPTY_OBJ);
+  const locked = !session && needsLogin(finds, slug);
 
   // Allowed answers come from the shared recommender schema; lib/plain words them for people.
   const questions = useMemo(() => toPlainQuestions(slug, questionsFor(slug)), [slug]);
@@ -96,9 +102,9 @@ export default function GliderFlow({ slug }) {
   }, [slug, answers]);
 
   useEffect(() => {
-    if (phase === "results") load();
+    if (phase === "results" && !locked) load();
     return () => abortRef.current?.abort();
-  }, [phase, load]);
+  }, [phase, load, locked]);
 
   // Move focus to the new heading on each step for keyboard / screen-reader users.
   useEffect(() => {
@@ -196,9 +202,11 @@ export default function GliderFlow({ slug }) {
     }
     if (logged.current) return;
     logged.current = true;
+    // Only a useful answer uses up a free find.
+    if (!session && status === "done" && results.length && !weak) setFinds((f) => recordFind(f, slug));
     const outcome = status === "error" ? "error" : !results.length ? "empty" : pick ? "pick" : weak ? "weak" : "options";
     logActivity("search", { category: slug, outcome, product: pick?.product.shortTitle, answers, results: results.map((p) => p.shortTitle), ms: took.current, message: error || undefined });
-  }, [status, results, pick, weak, slug, answers, error]);
+  }, [status, results, pick, weak, slug, answers, error, session, setFinds]);
   const others = pick ? results.filter((p) => p !== pick.product) : results;
 
   const guide = GUIDES.find((g) => g.category?.slug === slug);
@@ -210,6 +218,20 @@ export default function GliderFlow({ slug }) {
           Choose another category
         </Link>
       </StatePanel>
+    );
+  }
+
+  // ── Free finds used up: log in here, and the answers stay put ─────────────
+  if (phase === "results" && locked) {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col items-center text-center">
+        <h1 ref={headingRef} tabIndex={-1} className="h-section focus:outline-none">Log in to see your {category.singular}</h1>
+        <p className="lead mb-8 mt-3">You&apos;ve used your {FREE_FINDS} finds without an account. Log in and carry on for free. We&apos;ve kept your answers.</p>
+        <AuthForm />
+        <button type="button" onClick={() => editQuestion(keys[0])} className="btn btn-ghost mt-6">
+          <ArrowLeft className="h-4 w-4" aria-hidden /> Back to the questions
+        </button>
+      </div>
     );
   }
 
@@ -399,6 +421,12 @@ export default function GliderFlow({ slug }) {
             </div>
           </div>
         </div>
+
+        {locked && (
+          <p role="note" className="mt-6 rounded-2xl border border-line/[0.1] bg-surface p-4 text-sm text-muted">
+            You&apos;ve used your {FREE_FINDS} finds without an account. You&apos;ll need to log in, for free, to see these results.
+          </p>
+        )}
 
         <fieldset key={key} className="mt-10 animate-fade-up">
           <legend className="w-full">

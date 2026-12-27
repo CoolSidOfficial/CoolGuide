@@ -24,13 +24,16 @@ export const metadata = {
     type: "website",
     siteName: SITE.name,
     url: SITE.url,
-    title: "CoolGuide — Personal electronics buying intelligence",
+    title: "CoolGuide Electronics: find the one that fits you",
     description: SITE.description,
+    locale: "en_IN",
+    images: [{ url: "/electronics_home.jpg" }],
   },
   twitter: {
-    card: "summary",
-    title: "CoolGuide — Personal electronics buying intelligence",
+    card: "summary_large_image",
+    title: "CoolGuide Electronics: find the one that fits you",
     description: SITE.description,
+    images: ["/electronics_home.jpg"],
   },
 };
 
@@ -41,7 +44,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`dark ${inter.variable} ${display.variable}`}>
+    <html lang="en-IN" className={`dark ${inter.variable} ${display.variable}`}>
       <body className="flex min-h-screen flex-col font-sans">
         <Navbar />
         <main id="main" className="flex flex-1 flex-col">

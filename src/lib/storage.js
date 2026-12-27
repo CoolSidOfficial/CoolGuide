@@ -19,6 +19,10 @@ export const KEYS = {
 // { noLog, bigText }. Not in KEYS: deleting the profile must not turn logging back on.
 export const SETTINGS_KEY = "cg:settings";
 
+// Also kept out of KEYS, so they are never in the profile download or its delete.
+export const SESSION_KEY = "cg:session"; // { token, username, expires }, see auth.js
+export const FINDS_KEY = "cg:finds";     // { count, last: { [categorySlug]: time } }, see finds.js
+
 export const COMPARE_LIMIT = 3;
 
 const EVENT = "cg-storage";

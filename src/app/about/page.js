@@ -12,13 +12,13 @@ import { CATEGORIES, gliderHref, shortLabel } from "@/lib/categories";
 import { GUIDES } from "@/lib/guides";
 import { CategoryTile } from "@/components/ui/CategoryIcon";
 import { EXTERNAL } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "About CoolGuide",
-  description:
-    "What CoolGuide is, why it exists, and exactly how its recommendations, comparisons and buying profile work.",
-  alternates: { canonical: "/about" },
-};
+export const metadata = pageMeta({
+  title: "About us and how we recommend products",
+  description: "Why CoolGuide exists, how your answers turn into recommendations, and why brands can't pay for a place in the results.",
+  path: "/about",
+});
 
 const HOW = [
   {

@@ -6,12 +6,13 @@ import { normalizeProduct } from "@/lib/recommender";
 import { NOT_READY, RANKED } from "@/lib/value/config";
 import { FEATURE_SHARE, PRICE_SHARE, eligible, rankByValue } from "@/lib/value/rank";
 import DATA from "@/lib/value/catalogue.json";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Best value for money: top 10",
-  description: "The ten products in each category that give you the most for the price, with the scoring explained.",
-  alternates: { canonical: "/best-value" },
-};
+export const metadata = pageMeta({
+  title: "Best value electronics in India: top 10 lists",
+  description: "The ten products in each category that give you the most for the price, with our scoring explained. No brand can pay to be on the list.",
+  path: "/best-value",
+});
 
 const updated = new Date(`${DATA.updated}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const sentence = (parts) => {

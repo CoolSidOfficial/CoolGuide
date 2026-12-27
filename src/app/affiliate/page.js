@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "How affiliate links work",
-  description: "Some shop links on CoolGuide earn us a commission. What that means for you, and how we rank products.",
-  alternates: { canonical: "/affiliate" },
-};
+export const metadata = pageMeta({
+  title: "How our affiliate links work",
+  description: "Some shop links on CoolGuide earn us a commission at no extra cost to you. See what that means and how we rank products.",
+  path: "/affiliate",
+});
 
 const STEPS = [
   ["You follow a link", "You choose a product here and open it in a shop, such as Amazon."],

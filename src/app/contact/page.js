@@ -1,12 +1,13 @@
 import { MessagesSquare } from "lucide-react";
 import ContactForm from "@/components/contact/ContactForm";
 import { EXTERNAL } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Contact",
-  description: "Questions, feedback or a product you'd like CoolGuide to cover? Get in touch.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata = pageMeta({
+  title: "Contact us",
+  description: "Ask about a recommendation, tell us what isn't working, or suggest a product or category you'd like CoolGuide to cover.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

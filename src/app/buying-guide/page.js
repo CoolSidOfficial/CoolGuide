@@ -3,13 +3,13 @@ import { ArrowRight } from "lucide-react";
 import { GUIDES } from "@/lib/guides";
 import GuideCard from "@/components/guides/GuideCard";
 import SiteSearch from "@/components/search/SiteSearch";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Electronics buying guides",
-  description:
-    "Plain-language buying guides for laptops, TVs, earphones, air purifiers, ACs, fridges, drones, printers and power banks — what to check before you buy.",
-  alternates: { canonical: "/buying-guide" },
-};
+export const metadata = pageMeta({
+  title: "Electronics buying guides in plain language",
+  description: "What to check before you buy a laptop, TV, AC, fridge, air purifier, earphones, printer, drone or power bank. Clear guides without the jargon.",
+  path: "/buying-guide",
+});
 
 export default function BuyingGuidesPage() {
   return (

@@ -225,7 +225,12 @@ export default function CompareView() {
   const exclude = useMemo(() => new Set(items.map((p) => p.uid)), [items]);
 
   if (!hydrated) {
-    return <div className="skeleton h-96 w-full rounded-card" aria-hidden />;
+    return (
+      <div className="space-y-6">
+        <h1 className="h-section mt-3">Compare products side by side</h1>
+        <div className="skeleton h-96 w-full rounded-card" aria-hidden />
+      </div>
+    );
   }
 
   // ── Not enough products yet ───────────────────────────────────────────────

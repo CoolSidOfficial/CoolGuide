@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, UserRound, ArrowUpRight, LogIn } from "lucide-react";
 import Logo from "@/components/ui/Logo";
-import { NAV_LINKS, EXTERNAL } from "@/lib/site";
+import { NAV_LINKS } from "@/lib/site";
+import { logout, useSession } from "@/lib/auth";
 import { useAccount, useCompare } from "@/lib/profile";
 
 function isActive(pathname, link) {
@@ -36,6 +37,7 @@ export default function Navbar() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const { items: compareItems } = useCompare();
+  const session = useSession();
   const menuButton = useRef(null);
 
   // Close the mobile menu whenever the route changes.
@@ -109,9 +111,11 @@ export default function Navbar() {
             <ProfileIcon />
             My Profile
           </Link>
-          <a href={EXTERNAL.login} className="btn btn-secondary btn-sm" rel="noopener noreferrer">
-            Sign in
-          </a>
+          {session ? (
+            <button type="button" onClick={logout} className="btn btn-secondary btn-sm">Log out</button>
+          ) : (
+            <Link href="/login" className="btn btn-secondary btn-sm">Log in</Link>
+          )}
         </div>
 
         {/* Mobile toggle */}
@@ -169,9 +173,11 @@ export default function Navbar() {
               </Link>
             </li>
             <li className="mt-2 border-t border-line/[0.06] pt-4">
-              <a href={EXTERNAL.login} className="btn btn-secondary w-full" rel="noopener noreferrer">
-                <LogIn className="h-4 w-4" aria-hidden /> Sign in
-              </a>
+              {session ? (
+                <button type="button" onClick={logout} className="btn btn-secondary w-full">Log out</button>
+              ) : (
+                <Link href="/login" className="btn btn-secondary w-full"><LogIn className="h-4 w-4" aria-hidden /> Log in</Link>
+              )}
             </li>
           </ul>
         </div>

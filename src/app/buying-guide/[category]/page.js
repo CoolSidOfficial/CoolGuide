@@ -8,6 +8,8 @@ import { GUIDES, getGuide } from "@/lib/guides";
 import { gliderHref } from "@/lib/categories";
 import { slugify } from "@/lib/slugify";
 import { SITE } from "@/lib/site";
+import { breadcrumbs, pageMeta, publisher } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 import { POSTS } from "./posts";
 import GuideCard from "@/components/guides/GuideCard";
 
@@ -19,18 +21,7 @@ export async function generateMetadata({ params }) {
   const { category } = await params;
   const guide = getGuide(category);
   if (!guide) return { title: "Guide not found" };
-  return {
-    title: guide.title,
-    description: guide.summary,
-    alternates: { canonical: `/buying-guide/${guide.slug}` },
-    openGraph: {
-      type: "article",
-      title: guide.title,
-      description: guide.summary,
-      url: `/buying-guide/${guide.slug}`,
-      images: [{ url: guide.image }],
-    },
-  };
+  return pageMeta({ title: guide.title, description: guide.summary, path: `/buying-guide/${guide.slug}`, image: guide.image, type: "article" });
 }
 
 // Headings and reading time come from the MDX source at build time.
@@ -79,18 +70,15 @@ export default async function GuidePage({ params }) {
   const related = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
   const cat = guide.category;
 
-  const breadcrumbLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Buying guides", item: `${SITE.url}/buying-guide` },
-      { "@type": "ListItem", position: 2, name: guide.title, item: `${SITE.url}/buying-guide/${guide.slug}` },
-    ],
-  };
+  const url = `${SITE.url}/buying-guide/${guide.slug}`;
+  const ld = [
+    breadcrumbs([["Buying guides", "/buying-guide"], [guide.title, `/buying-guide/${guide.slug}`]]),
+    { "@context": "https://schema.org", "@type": "Article", headline: guide.title, description: guide.summary, image: `${SITE.url}${guide.image}`, mainEntityOfPage: url, inLanguage: "en-IN", author: publisher, publisher },
+  ];
 
   return (
     <article className="pb-20">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      <JsonLd data={ld} />
 
       {/* Header */}
       <header className="border-b border-line/[0.06]">

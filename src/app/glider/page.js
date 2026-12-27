@@ -4,13 +4,13 @@ import { CATEGORIES, gliderHref } from "@/lib/categories";
 import { CategoryTile } from "@/components/ui/CategoryIcon";
 import SiteSearch from "@/components/search/SiteSearch";
 import SavedAnswersShortcut from "@/components/glider/SavedAnswersShortcut";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Discover — find the right electronics for you",
-  description:
-    "Answer a few questions about budget, usage and preferences, and get electronics recommendations with every match explained. Laptops, TVs, headphones, ACs, fridges and more.",
-  alternates: { canonical: "/glider" },
-};
+export const metadata = pageMeta({
+  title: "What should I buy? Find electronics that fit you",
+  description: "Pick a category and answer a few simple questions about you. Get suggestions for laptops, TVs, headphones, ACs, fridges and more, with every match explained.",
+  path: "/glider",
+});
 
 export default function GliderPage() {
   return (

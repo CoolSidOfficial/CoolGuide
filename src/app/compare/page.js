@@ -1,12 +1,12 @@
 import OwnProducts from "@/components/compare/OwnProducts";
 import CompareView from "@/components/compare/CompareView";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "Compare electronics side by side",
-  description:
-    "Compare up to three products side by side, see exactly where they differ, and check each one against your own priorities.",
-  alternates: { canonical: "/compare" },
-};
+  description: "Compare up to three laptops, TVs, ACs or other electronics side by side. See where they differ and which one suits what matters to you.",
+  path: "/compare",
+});
 
 export default function ComparePage() {
   return (

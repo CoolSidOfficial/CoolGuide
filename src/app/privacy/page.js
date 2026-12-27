@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { EXTERNAL, SITE } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Privacy",
-  description: "What data the CoolGuide website stores and sends, in plain language.",
-  alternates: { canonical: "/privacy" },
-};
+export const metadata = pageMeta({
+  title: "Privacy: what we store and send",
+  description: "What the CoolGuide website keeps in your browser, what it sends to our servers, and how to remove it. Written in plain language.",
+  path: "/privacy",
+});
 
 // Factual description of what this website's code does. Review with the
 // CoolGuide team before treating it as a formal policy.
@@ -55,9 +56,16 @@ export default function PrivacyPage() {
           <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
         </p>
 
-        <h2>Community and sign-in</h2>
+        <h2>Accounts and free finds</h2>
         <p>
-          The community forum and sign-in are a separate service at{" "}
+          Your browser remembers how many finds you&apos;ve used and in which categories. After three, you need to log in.
+          Your username, email and password are sent to our forum service, which holds CoolGuide accounts. Your browser
+          then keeps your username and a login key until you log out or it expires.
+        </p>
+
+        <h2>Community</h2>
+        <p>
+          The community forum is a separate service at{" "}
           <a href={EXTERNAL.forum} target="_blank" rel="noopener noreferrer">
             forums.cool-guide.com
           </a>

@@ -47,7 +47,7 @@ export default function SettingsTab() {
         <Row label="Your data" hint="A copy of everything here.">
           <button type="button" className="btn btn-secondary" onClick={download}><Download className="h-4 w-4" aria-hidden /> Download my data</button>
         </Row>
-        <Row label="Delete profile" hint="Removes everything except these settings.">
+        <Row label="Delete profile" hint="Removes everything here except these settings. It doesn't delete your CoolGuide account.">
           {confirm ? (
             <div className="flex flex-wrap items-center gap-2">
               <button

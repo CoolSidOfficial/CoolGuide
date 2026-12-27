@@ -25,6 +25,8 @@ import { useCompare, useSavedAnswers } from "@/lib/profile";
 import { useSession } from "@/lib/auth";
 import { FREE_FINDS, needsLogin, recordFind } from "@/lib/finds";
 import { COMPARE_LIMIT, EMPTY_OBJ, FINDS_KEY, useHydrated, useStore } from "@/lib/storage";
+import { resultFacts } from "@/lib/ask";
+import AskGuide from "@/components/ask/AskGuide";
 import AuthForm from "@/components/auth/AuthForm";
 import ProductCard, { ProductCardSkeleton } from "@/components/product/ProductCard";
 import StatePanel from "@/components/ui/StatePanel";
@@ -349,6 +351,17 @@ export default function GliderFlow({ slug }) {
                 {others.map((p) => (
                   <ProductCard key={p.uid} product={p} answers={answers} label={p.uid === closestUid ? "Closest match" : undefined} />
                 ))}
+              </div>
+
+              <div className="mt-12">
+                <AskGuide
+                  key={results.map((p) => p.uid).join()}
+                  title="Ask why"
+                  intro="Not sure about these? Ask why they were chosen, or what the details mean for you."
+                  suggestions={[pick ? "Why this one and not the others?" : "Why these options only?", "What might I regret about it?", "Explain the main differences simply."]}
+                  facts={resultFacts({ slug, answers, results, pick: pick?.product, weak })}
+                  shares="your answers and the products above"
+                />
               </div>
 
               {results.length >= 2 && (

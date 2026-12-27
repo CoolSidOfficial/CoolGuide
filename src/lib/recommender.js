@@ -49,12 +49,14 @@ export async function fetchRecommendations(categorySlug, filters, { signal } = {
 
   const list = Array.isArray(data?.recommendations) ? data.recommendations : [];
   const meta = data?.meta && typeof data.meta === "object" ? data.meta : {};
-  return { products: dedupe(list.map((raw) => normalizeProduct(raw, categorySlug))), meta };
+  // Marked in the admin panel. Older recommenders still send these.
+  const inStock = list.filter((raw) => raw?.out_of_stock !== true);
+  return { products: dedupe(inStock.map((raw) => normalizeProduct(raw, categorySlug))), meta };
 }
 
 // ── Normalisation ────────────────────────────────────────────────────────────
 
-const META_KEYS = new Set(["id", "name", "product_link", "category", "Category"]);
+const META_KEYS = new Set(["id", "name", "product_link", "category", "Category", "extras", "out_of_stock"]);
 
 // Attribute keys that identify the maker, across categories' naming schemes.
 const BRAND_KEYS = ["Brand Preference", "Machine-Brand", "Brand"];
@@ -91,6 +93,11 @@ export function normalizeProduct(raw, categorySlug) {
     const v = formatValue(value);
     if (!v) continue;
     attributes.push({ key, label: prettifyKey(key), value: v });
+  }
+  // Details the team typed in the admin panel, after the standard ones.
+  for (const extra of Array.isArray(raw?.extras) ? raw.extras : []) {
+    const [label, value] = [formatValue(extra?.label), formatValue(extra?.value)];
+    if (label && value) attributes.push({ key: `extra:${label.toLowerCase()}`, label, value });
   }
 
   const brand =

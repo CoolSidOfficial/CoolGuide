@@ -4,7 +4,8 @@ import { useCallback, useSyncExternalStore } from "react";
 
 // Device-local persistence for the profile. There is no profile API yet (see
 // README → "Backend requirements"). Only the username leaves the browser, to
-// check it is free and to load that member's public forum posts.
+// check it is free and to load that member's public forum posts, plus the parts
+// listed on screen when someone asks the assistant a question (see ask.js).
 
 export const KEYS = {
   shortlist: "cg:shortlist",       // Product[]

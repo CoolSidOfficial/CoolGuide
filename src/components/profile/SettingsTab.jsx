@@ -36,7 +36,7 @@ export default function SettingsTab() {
   const { settings, set } = useSettings();
   const [confirm, setConfirm] = useState(false);
   return (
-    <Section title="Settings" description="Your profile is saved in this browser only. Your username is sent to our forum to check it and find its public posts.">
+    <Section title="Settings" description="Your profile is saved in this browser only. Your username is sent to our forum to check it and find its public posts. Ask CoolGuide sends parts of your profile only when you ask it something.">
       <Rows>
         <Row label="Bigger text" hint="On every page.">
           <Switch label="Bigger text" on={!!settings.bigText} onChange={(v) => set("bigText", v)} />

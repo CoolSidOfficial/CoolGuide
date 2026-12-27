@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
-  Bookmark, Gift, GitCompareArrows, House, MapPin, MessageCircle, MessagesSquare, Package, Pencil, Settings, SlidersHorizontal, UserRound,
+  Bookmark, Gift, GitCompareArrows, House, MapPin, MessageCircle, MessagesSquare, Package, Pencil, Settings, SlidersHorizontal, Sparkles, UserRound,
 } from "lucide-react";
 import { useAbout, useAccount } from "@/lib/profile";
 import { aboutPhrases } from "@/lib/about";
@@ -11,6 +11,7 @@ import { Avatar, colorOf } from "./parts";
 import Overview from "./Overview";
 import EditProfile from "./EditProfile";
 import AboutTab from "./AboutTab";
+import AskTab from "./AskTab";
 import { Comparisons, SavedAnswers, Shortlist } from "./Saved";
 import Owned from "./Owned";
 import ForumTab from "./ForumTab";
@@ -22,6 +23,7 @@ const GROUPS = [
   ["You", [
     { id: "overview", label: "Overview", icon: House, view: <Overview /> },
     { id: "about", label: "About you", icon: UserRound, view: <AboutTab /> },
+    { id: "ask", label: "Ask CoolGuide", icon: Sparkles, view: <AskTab /> },
     { id: "edit", label: "Edit profile", icon: Pencil, view: <EditProfile /> },
   ]],
   ["Products", [

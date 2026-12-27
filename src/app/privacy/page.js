@@ -23,7 +23,7 @@ export default function PrivacyPage() {
         <h2>Your profile stays on your device</h2>
         <p>
           Your name, photo, username, city, what you tell us about yourself, the things you own, saved preferences, your shortlist, saved comparisons and the products in your comparison tray are
-          stored in your browser&apos;s local storage. These are not sent to CoolGuide&apos;s servers, with two exceptions. Your username is sent to our community forum to check that it&apos;s free and to load that member&apos;s public posts and comments. The activity log below also notes when you save or compare a product. You can view
+          stored in your browser&apos;s local storage. These are not sent to CoolGuide&apos;s servers, with three exceptions. Your username is sent to our community forum to check that it&apos;s free and to load that member&apos;s public posts and comments. The activity log below also notes when you save or compare a product. And if you ask our assistant a question, it gets the details described under “Ask CoolGuide”. You can view
           and delete them on <Link href="/profile">My Profile</Link>, or by clearing your browser data.
         </p>
 
@@ -31,6 +31,15 @@ export default function PrivacyPage() {
         <p>
           When you ask for recommendations, the category and the answers you chose are sent to the CoolGuide
           recommendation service to select products. These requests do not include your name or email.
+        </p>
+
+        <h2>Ask CoolGuide</h2>
+        <p>
+          Our assistant uses Claude, an AI service made by Anthropic. When you ask a question, we send Anthropic your question, the
+          conversation so far and some details to answer from. On your results, those are your answers and the products shown. On your
+          profile, they are what you told us about yourself, the things you own, your shortlist and your saved answers. We don&apos;t send your
+          name, photo, username, email or city, so please don&apos;t type private details into a question. CoolGuide doesn&apos;t save these
+          conversations. Anthropic may keep them for a limited time under its own policies. We check your login with our forum service first.
         </p>
 
         <h2>Activity log</h2>
@@ -48,11 +57,15 @@ export default function PrivacyPage() {
           happens in one visit; your browser keeps it only until you close the tab. Log entries are deleted after 90
           days. If your browser sends a “Do Not Track” or Global Privacy Control signal, we don&apos;t log your visit. You can also turn the log off in <Link href="/profile#settings">your profile settings</Link>.
         </p>
+        <p>
+          When a visit starts, we may email ourselves the page, time, approximate city and country, device, browser and the website you came from.
+          An email service, Mailercloud, delivers it, and we may keep that email for longer than 90 days.
+        </p>
 
         <h2>Contact form</h2>
         <p>
           If you use the contact form, the name, email address and message you enter are sent to CoolGuide so
-          we can reply. You can also email us directly at{" "}
+          we can reply. Your message may also reach us by email through Mailercloud. You can also email us directly at{" "}
           <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
         </p>
 

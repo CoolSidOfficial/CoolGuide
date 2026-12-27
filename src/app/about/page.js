@@ -39,7 +39,7 @@ const HOW = [
   {
     icon: MessagesSquare,
     title: "Where the community fits",
-    body: "The CoolGuide community is where people ask questions before buying and share how products hold up. Community posts are written by people and are kept separate from anything automated.",
+    body: "The CoolGuide community is where people ask questions before buying and share how products hold up. Posts and comments come from members. Articles by the CoolGuide Team are clearly marked.",
   },
 ];
 

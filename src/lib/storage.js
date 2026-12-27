@@ -16,7 +16,7 @@ export const KEYS = {
   owned: "cg:owned",               // { id, name, category, bought, months }[], see owned.js
 };
 
-// { noLog, bigText }. Not in KEYS: deleting the profile must not turn logging back on.
+// { noLog, bigText, theme }. Not in KEYS: deleting the profile must not turn logging back on.
 export const SETTINGS_KEY = "cg:settings";
 
 // Also kept out of KEYS, so they are never in the profile download or its delete.

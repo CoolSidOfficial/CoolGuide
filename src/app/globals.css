@@ -17,7 +17,28 @@
   --cg-accent-ink: 3 20 15;     /* text on accent */
   --cg-warn: 245 190 90;
   --cg-danger: 248 113 113;
+  --cg-shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --cg-shadow-pop: 0 24px 64px -24px rgb(0 0 0 / 0.8);
   color-scheme: dark;
+}
+
+/* White theme. The teal is deeper here so it stays readable as text. */
+:root[data-theme="light"] {
+  --cg-canvas: 255 255 255;
+  --cg-surface: 246 248 247;
+  --cg-elevated: 236 240 238;
+  --cg-line: 10 11 13;
+  --cg-fg: 14 18 17;
+  --cg-muted: 72 80 78;
+  --cg-subtle: 92 101 98;
+  --cg-accent: 0 112 86;
+  --cg-accent-strong: 0 90 69;
+  --cg-accent-ink: 255 255 255;
+  --cg-warn: 146 84 0;
+  --cg-danger: 185 28 28;
+  --cg-shadow-card: 0 1px 2px 0 rgb(10 11 13 / 0.04);
+  --cg-shadow-pop: 0 24px 64px -24px rgb(10 11 13 / 0.25);
+  color-scheme: light;
 }
 
 @layer base {
@@ -100,7 +121,7 @@
   }
 
   .skeleton {
-    background: linear-gradient(90deg, rgb(255 255 255 / 0.04) 25%, rgb(255 255 255 / 0.08) 37%, rgb(255 255 255 / 0.04) 63%);
+    background: linear-gradient(90deg, rgb(var(--cg-line) / 0.04) 25%, rgb(var(--cg-line) / 0.08) 37%, rgb(var(--cg-line) / 0.04) 63%);
     background-size: 200% 100%;
     @apply animate-shimmer rounded-md;
   }

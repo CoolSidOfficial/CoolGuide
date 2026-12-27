@@ -9,7 +9,7 @@ export default function Hero() {
   return (
     <section className="container-page py-14 sm:py-20">
       <h1 className="h-display max-w-4xl">Tell us about you. We&apos;ll handle the specs.</h1>
-      <p className="lead mt-6 max-w-xl">Answer a few simple questions and see what fits, with the reasons in plain words. It&apos;s free, and there&apos;s no sign-up.</p>
+      <p className="lead mt-6 max-w-xl">Answer a few simple questions and see what fits, with the reasons in plain words. Your first three finds don&apos;t need an account.</p>
       <h2 className="mt-12 font-display text-2xl font-semibold tracking-tight">What are you looking for?</h2>
       <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
         {CATEGORIES.map((c) => (

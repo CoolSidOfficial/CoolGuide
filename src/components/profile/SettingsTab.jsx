@@ -41,6 +41,9 @@ export default function SettingsTab() {
         <Row label="Bigger text" hint="On every page.">
           <Switch label="Bigger text" on={!!settings.bigText} onChange={(v) => set("bigText", v)} />
         </Row>
+        <Row label="White colours" hint="Turn off for dark.">
+          <Switch label="White colours" on={settings.theme === "light"} onChange={(v) => set("theme", v ? "light" : "dark")} />
+        </Row>
         <Row label="Usage log" hint="Helps us see what works. No name or email.">
           <Switch label="Usage log" on={!settings.noLog} onChange={(v) => set("noLog", !v)} />
         </Row>

@@ -38,8 +38,8 @@ module.exports = {
         card: "1.5rem",
       },
       boxShadow: {
-        card: "0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6)",
-        pop: "0 24px 64px -24px rgb(0 0 0 / 0.8)",
+        card: "var(--cg-shadow-card)",
+        pop: "var(--cg-shadow-pop)",
       },
       keyframes: {
         "fade-up": {

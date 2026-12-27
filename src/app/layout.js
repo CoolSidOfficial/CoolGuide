@@ -37,15 +37,19 @@ export const metadata = {
   },
 };
 
+// Runs before the page is drawn, so the white theme never flashes dark first.
+const THEME = `try{if(JSON.parse(localStorage.getItem("cg:settings")||"{}").theme==="light")document.documentElement.dataset.theme="light"}catch{}`;
+
 export const viewport = {
   themeColor: "#0a0b0d",
-  colorScheme: "dark",
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en-IN" className={`dark ${inter.variable} ${display.variable}`}>
+    <html lang="en-IN" className={`dark ${inter.variable} ${display.variable}`} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col font-sans">
+        <script dangerouslySetInnerHTML={{ __html: THEME }} />
         <Navbar />
         <main id="main" className="flex flex-1 flex-col">
           {children}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, UserRound, ArrowUpRight, LogIn } from "lucide-react";
+import ThemeToggle from "./ThemeToggle";
 import Logo from "@/components/ui/Logo";
 import { NAV_LINKS } from "@/lib/site";
 import { logout, useSession } from "@/lib/auth";
@@ -103,6 +104,7 @@ export default function Navbar() {
         </ul>
 
         <div className="hidden items-center gap-2 md:flex">
+          <ThemeToggle />
           <Link
             href="/profile"
             className={`btn btn-ghost btn-sm ${pathname === "/profile" ? "text-fg" : ""}`}
@@ -119,6 +121,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile toggle */}
+        <ThemeToggle className="ml-auto md:hidden" />
         <button
           ref={menuButton}
           type="button"

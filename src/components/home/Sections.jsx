@@ -190,7 +190,7 @@ export function Community() {
       <div className="container-page grid items-center gap-12 lg:grid-cols-2">
         <SectionHeading
           title="Real questions. Real owners."
-          description="Specs tell you what a product is. The CoolGuide community tells you what it's like to live with. Discussions are written by people, not generated."
+          description="Specs tell you what a product is. The CoolGuide community tells you what it's like to live with. Comments come from members. Articles by the CoolGuide Team are marked."
           action={
             <a href={EXTERNAL.forum} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
               <Users className="h-4 w-4" aria-hidden /> Visit the community

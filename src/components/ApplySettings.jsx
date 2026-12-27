@@ -9,5 +9,10 @@ export default function ApplySettings() {
   useEffect(() => {
     document.documentElement.style.fontSize = settings.bigText ? "115%" : "";
   }, [settings.bigText]);
+  useEffect(() => {
+    const light = settings.theme === "light";
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#ffffff" : "#0a0b0d");
+  }, [settings.theme]);
   return null;
 }

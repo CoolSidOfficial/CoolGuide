@@ -44,6 +44,8 @@ export async function POST(request) {
   }
   const event = Object.fromEntries(FIELDS.filter((f) => body?.[f] !== undefined).map((f) => [f, body[f]]));
   event.site = "electronics";
+  // Only for the "new visitor" email. The admin panel never puts it in the log.
+  if (event.type === "page") event.ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || undefined;
   event.country = request.headers.get("x-vercel-ip-country") || undefined;
   event.region = request.headers.get("x-vercel-ip-country-region") || undefined;
   event.city = decode(request.headers.get("x-vercel-ip-city"));

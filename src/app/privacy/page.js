@@ -58,14 +58,14 @@ export default function PrivacyPage() {
           days. If your browser sends a “Do Not Track” or Global Privacy Control signal, we don&apos;t log your visit. You can also turn the log off in <Link href="/profile#settings">your profile settings</Link>.
         </p>
         <p>
-          When a visit starts, we may email ourselves the page, time, approximate city and country, device, browser and the website you came from.
-          An email service, Mailercloud, delivers it, and we may keep that email for longer than 90 days.
+          When a visit starts, we may email ourselves the page, time, your IP address, approximate location, device, browser, window size, language, time zone and the website or campaign you came from. We use this to see who CoolGuide reaches and to spot misuse. Our system deletes the IP address once that email is sent, or after about a day; the email itself still shows it.
+          An email service, SMTP2GO, delivers it, and we may keep that email for longer than 90 days.
         </p>
 
         <h2>Contact form</h2>
         <p>
           If you use the contact form, the name, email address and message you enter are sent to CoolGuide so
-          we can reply. Your message may also reach us by email through Mailercloud. You can also email us directly at{" "}
+          we can reply. Your message may also reach us by email through SMTP2GO. You can also email us directly at{" "}
           <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
         </p>
 
